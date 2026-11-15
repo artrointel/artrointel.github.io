@@ -1,0 +1,21 @@
+<WatchFace width="360" height="360">
+  <Scene>
+    <Condition>
+      <Expressions>
+        <Expression name="step_goal_reached"><![CDATA[[STEP_COUNT] >= 5000]]></Expression>
+      </Expressions>
+      <Compare expression="step_goal_reached">
+        <PartImage x="0" y="0" width="360" height="360">
+          <Image resource="rotating_bg_by_step_goal" />
+          <Transform target="angle" value="[SECONDS_IN_DAY] / 240" />
+        </PartImage>
+      </Compare>
+    </Condition>
+    <PartImage x="0" y="0" width="360" height="360"><Image resource="clock_index" /></PartImage>
+    <AnalogClock x="0" y="0" width="360" height="360">
+      <HourHand resource="hour_hand" x="90" y="90" width="180" height="180" />
+      <MinuteHand resource="minute_hand" x="0" y="0" width="360" height="360" />
+      <SecondHand resource="second_hand" x="0" y="0" width="360" height="360" />
+    </AnalogClock>
+  </Scene>
+</WatchFace>

@@ -1,0 +1,156 @@
+<nav aria-label="글 목차" class="article-toc not-prose" data-article-toc>
+  <p class="article-toc__title">목차</p>
+  <div class="article-toc__body"><slot /></div>
+</nav>
+
+<style>
+  .article-toc {
+    margin-block: 2rem;
+    padding: 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--aw-color-text-default) 12%, transparent);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--aw-color-text-default) 3%, var(--aw-color-bg-page));
+    color: var(--aw-color-text-default);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  .article-toc__title {
+    margin: 0 0 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--aw-color-text-default) 10%, transparent);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .article-toc__body :global(ol),
+  .article-toc__body :global(ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .article-toc__body :global(ol) {
+    counter-reset: toc-section;
+  }
+
+  .article-toc__body :global(li) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .article-toc__body :global(ol > li) {
+    position: relative;
+    padding-left: 2.5rem;
+    counter-increment: toc-section;
+  }
+
+  .article-toc__body :global(ol > li::before) {
+    position: absolute;
+    top: 0.25rem;
+    left: 0;
+    color: var(--aw-color-text-muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    content: counters(toc-section, '.');
+  }
+
+  .article-toc__body :global(li + li) {
+    margin-top: 0.5rem;
+  }
+
+  .article-toc__body :global(a) {
+    display: block;
+    padding-block: 0.125rem;
+    border-radius: 0.2rem;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .article-toc__body :global(a:hover) {
+    color: var(--aw-color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .article-toc__body :global(a:focus-visible) {
+    outline: 2px solid var(--aw-color-primary);
+    outline-offset: 3px;
+  }
+
+  .article-toc__body :global(li > ol) {
+    margin-block: 0.625rem 1rem;
+  }
+
+  .article-toc__body :global(li > ul) {
+    margin-block: 0.375rem 0.75rem;
+    padding-left: 0.875rem;
+    border-left: 1px solid color-mix(in srgb, var(--aw-color-text-default) 15%, transparent);
+    font-size: 0.875rem;
+  }
+
+  .article-toc__body :global(ul a) {
+    color: var(--aw-color-text-muted);
+    font-weight: 400;
+  }
+
+  .article-toc__body :global(ul li + li) {
+    margin-top: 0.25rem;
+  }
+
+  @media (max-width: 480px) {
+    .article-toc {
+      padding: 1.125rem;
+      font-size: 0.875rem;
+    }
+
+    .article-toc__body :global(ol > li) {
+      padding-left: 2rem;
+    }
+  }
+</style>
+
+<script>
+  function revealSection(hash: string) {
+    if (!hash || hash === '#') return;
+
+    let id: string;
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      return;
+    }
+
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    let ancestor: HTMLElement | null = target;
+    while (ancestor) {
+      if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
+      ancestor = ancestor.parentElement;
+    }
+
+    return target;
+  }
+
+  document.addEventListener('click', (event) => {
+    if (!(event instanceof MouseEvent) || event.button !== 0) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!(event.target instanceof Element)) return;
+
+    const link = event.target.closest<HTMLAnchorElement>('[data-article-toc] a[href^="#"]');
+    if (link) revealSection(link.hash);
+  });
+
+  function revealCurrentSection() {
+    const target = revealSection(window.location.hash);
+    if (target) requestAnimationFrame(() => target.scrollIntoView());
+  }
+
+  window.addEventListener('hashchange', revealCurrentSection);
+  document.addEventListener('astro:page-load', revealCurrentSection);
+  revealCurrentSection();
+</script>
