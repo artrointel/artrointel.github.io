@@ -1,4 +1,5 @@
 ---
+publishDate: 2026-11-16T12:00:00+09:00
 title: 'WFF XML 스키마 설계 회고 1 — 요소·속성·타입의 정의와 재사용'
 excerpt: '워치페이스 XML의 XSD 설계 원칙을 설명합니다. 렌더링·비렌더링 요소의 구분과 추상 타입의 확장, 공통 속성과 도메인 타입의 분리·재사용 구조를 정리합니다.'
 author: 'Woohyun Kim'
@@ -13,15 +14,15 @@ language: ko
 translations:
   ko: wff-xsd-element-design-ko
   en: wff-xsd-element-design
-draft: true
+draft: false
 series:
   root: wff-xsd-design-rationale-ko
   order: 1
   title: '요소·속성·타입의 정의와 재사용'
 metadata:
   robots:
-    index: false
-    follow: false
+    index: true
+    follow: true
 ---
 
 import { Code } from 'astro:components';
@@ -29,7 +30,7 @@ import ArticleToc from '~/components/blog/ArticleToc.astro';
 import ArticleSection from '~/components/blog/ArticleSection.astro';
 import ArticleDisclosure from '~/components/blog/ArticleDisclosure.astro';
 import WffSeriesToc from '~/components/blog/WffSeriesToc.astro';
-import watchfaceExample from '../examples/wff/watchface.xml?raw';
+import watchfaceExample from '~/data/examples/wff/watchface.xml?raw';
 
 워치페이스 XML의 XSD 설계에서는 렌더링 scene과 동작을 표현할 요소·속성, 값의 타입과 구성 제약을 정의해야 합니다. 이 글에서는 [머리말](/ko/wff-xsd-design-rationale-ko)에서 소개한 설계·구현의 구체적인 내용을 설명합니다.
 

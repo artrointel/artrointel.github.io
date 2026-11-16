@@ -54,7 +54,13 @@ const renderFrontmatter = (post) => {
 
 const writePost = (filename, post) => {
   const content = `${renderFrontmatter(post)}${post.content.trim()}\n`;
-  fs.writeFileSync(path.join(outputDir, filename), content, 'utf8');
+  const destination = path.join(outputDir, filename);
+  if (fs.existsSync(destination)) {
+    console.log('kept existing ' + filename);
+    return;
+  }
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  fs.writeFileSync(destination, content, 'utf8');
   console.log(`wrote ${filename}`);
 };
 
@@ -62,7 +68,7 @@ const readLegacy = (filename) => fs.readFileSync(path.join(legacyDir, filename),
 
 const autoPosts = [
   {
-    output: 'neural-network.md',
+    output: 'machine-learning/neural-network.md',
     source: '2017-08-05-neural-network.markdown',
     publishDate: '2017-09-12T13:32:20+03:00',
     title: '수학으로 이해하는 Neural Network',
@@ -74,7 +80,7 @@ const autoPosts = [
     stripHeading: 'Neural Network based on Mathematics',
   },
   {
-    output: 'mali-gpu-1.md',
+    output: 'mali-gpu/mali-gpu-1.md',
     source: '2018-07-10-mali-gpu-1.markdown',
     publishDate: '2018-07-10T13:32:20+03:00',
     title: 'Mali GPU 추상 머신 1부 - 프레임 파이프라이닝',
@@ -90,7 +96,7 @@ const autoPosts = [
     ],
   },
   {
-    output: 'mali-gpu-2.md',
+    output: 'mali-gpu/mali-gpu-2.md',
     source: '2018-07-12-mali-gpu-2.markdown',
     publishDate: '2018-07-12T13:32:20+03:00',
     title: 'Mali GPU 추상 머신 2부 - 타일 기반 렌더링',
@@ -103,7 +109,7 @@ const autoPosts = [
     replacements: [['### Contents', '### 목차']],
   },
   {
-    output: 'mali-gpu-3.md',
+    output: 'mali-gpu/mali-gpu-3.md',
     source: '2018-07-13-mali-gpu-3.markdown',
     publishDate: '2018-07-13T13:32:20+03:00',
     title: 'Mali GPU 추상 머신 3부 - Midgard 셰이더 코어',

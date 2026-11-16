@@ -1,12 +1,12 @@
-# WFF XSD 블로그 초안 리뷰 기록
+# WFF XSD 블로그 리뷰·공개 기록
 
-- 상태: 2026-11-16 사용자와 머리말·회고 1~3의 원고 작성 및 개별 리뷰를 마무리하고, 전체 시리즈 통합 검토와 후속 수정까지 완료했다. 한국어 네 편은 draft·공개 대기 상태를 유지한다. 한국어 최종 원고를 기반으로 영어 네 편을 작성하고 대응 검증까지 완료했으며(2026-11-16), 영어 표현에 대한 사용자 리뷰는 아직 진행하지 않았다. 영어판도 draft로 유지한다.
-- 시리즈 머리말: [wff-xsd-design-rationale-ko.mdx](../../src/data/post/wff-xsd-design-rationale-ko.mdx)
-- 주제별 초안: [Validation](../../src/data/post/wff-xsd-validation-ko.mdx), [요소·타입 설계](../../src/data/post/wff-xsd-element-design-ko.mdx), [정의의 구성과 작성 규칙](../../src/data/post/wff-xsd-coding-convention-ko.mdx)
+- 상태: 2026-11-16 사용자가 지금까지의 작업을 공개용으로 전환하도록 승인했다. 한국어·영어 각 네 편(총 여덟 편)의 draft를 해제하고 발행일과 검색 노출 설정을 확정했다. 프로덕션 빌드 검증까지 완료했으며, 실제 원격 배포를 위한 push는 사용자가 수행한다.
+- 시리즈 대표 글: [wff-xsd-design-rationale-ko.mdx](../../src/data/post/wff-xsd/wff-xsd-design-rationale-ko.mdx)
+- 주제별 글: [Validation](../../src/data/post/wff-xsd/wff-xsd-validation-ko.mdx), [요소·타입 설계](../../src/data/post/wff-xsd/wff-xsd-element-design-ko.mdx), [정의의 구성과 작성 규칙](../../src/data/post/wff-xsd/wff-xsd-coding-convention-ko.mdx)
 - 작성일: 2026-11-13 (Asia/Seoul)
 - 사용자 요청: 제공한 1~6번 경험을 토대로 블로그 파일과 기본 뼈대를 작성하고 함께 다듬기.
-- 형식: 한국어 Markdown, `draft: true`, robots 비색인. 발행일은 공개 시 결정하므로 미지정.
-- 공개 상태: `fetchPosts()`는 프로덕션 빌드에서 draft를 제외한다. 사용자 로컬 확인 요청에 따라 개발 모드에서는 draft를 조회하도록 변경했다. 저장소 파일의 접근성은 GitHub 저장소 공개 설정에 따르며 draft는 파일 자체를 비공개로 만드는 기능이 아니다.
+- 형식: 한국어·영어 MDX, `draft: false`, robots index·follow 허용, 발행일 2026-11-16.
+- 공개 상태: 로컬 공개 설정과 배포용 산출물 준비 완료. GitHub Pages는 사용자의 main 브랜치 push 후 기존 워크플로로 배포된다. docs 문서는 배포 산출물에 포함되지 않는다.
 - 로컬 미리보기: `npm.cmd run dev:debug` 실행 후 `http://127.0.0.1:4321/ko/wff-xsd-design-rationale-ko` 접속. Markdown 수정은 개발 서버에 반영된다.
 
 ## 근거 대조
@@ -381,6 +381,23 @@
 - WFF 한글·영문 대표 글의 중복 표시를 수정했다. 번역이 둘 다 실제로 노출 가능한 경우 선택 언어만 표시하고, 한 언어만 있으면 반대 언어 목록에서도 유지한다. 시리즈 내부 링크와 개별 본문 URL은 유지한다.
 - 목록·그리드의 한/Eng 배지는 정보 표시만 담당한다. 카드 전체는 대표 글로 이동하되 하위 시리즈 링크는 해당 편으로 이동한다. 본문에 있던 언어 전환은 제거하고 헤더 EN/KO만 사용한다. 기존 일반 글 주소에서도 헤더가 대응 번역본을 가리키도록 보완했다.
 - WFF 한국어·영어 원고는 이번 작업에서 수정하지 않았다. Mali 소개의 2020년 맥락 수정과 기존 세 편 보존은 전체 계획 문서의 해당 세션 기록에 남겼다.
+
+### 2026-11-16 — 한·영 여덟 편 공개 설정 완료
+
+- 사용자 공개 승인에 따라 WFF 한·영 여덟 편을 draft: false로 바꾸고 robots.index·follow를 true로 설정했다. 발행일을 2026-11-16T12:00:00+09:00으로 고정해 빌드마다 날짜·정렬이 변하지 않도록 했다. 변경 전후 본문을 비교해 메타데이터만 바뀌었음을 확인했다.
+- npm run build 통과(85페이지), 언어 선택 회귀 테스트 6개 및 원고 Prettier 통과. 실제 dist에서 여덟 편의 생성, 검색 차단 없음, 언어별 canonical, 사이트맵·RSS 포함, 시리즈 목차와 모든 하위 링크의 생성 여부를 확인했다.
+- 각 언어의 실제 배포용 블로그 목록에 대표 글 여섯 개, 해당 언어 WFF 대표 카드 한 개와 하위 연재 링크가 포함되고 페이지당 최대 다섯 개를 유지한다. docs와 작성 templates는 배포 파일에 포함되지 않는다.
+- git commit·push·원격 배포는 실행하지 않았다. 사용자가 push를 수행한다.
+
+### 2026-11-16 — 원고 관리 폴더 변경
+
+- WFF 원고 여덟 편을 src/data/post/wff-xsd/로 이동했다. 기존 파일명 기반의 ID와 공개 URL, 한·영 번역·시리즈 연결은 유지한다. 문서의 원고 링크도 새 위치로 갱신했다.
+- 1편의 XML 예제 import는 ~/data/examples/wff/watchface.xml?raw로 바꿔 폴더 깊이와 독립시켰다. 본문·코드 설명·발행 정보는 그대로 유지한다. 전체 이동 및 검증 결과와 다음 VV 후보 추천은 개선 계획의 최신 세션 기록에 남겼다.
+
+### 2026-11-16 — 경력 페이지 요약에 반영
+
+- 사용자 요청에 따라 한·영 경력 페이지의 WFF 항목을 블로그와 맞춰 간결하게 수정했다. XML 스키마의 XSD 설계·구현에서 같은 언어의 대표 글로 이동할 수 있다. 프리뷰 렌더러·Watch Face Runtime으로 용어를 통일했다.
+- Validator 개발은 사용자가 실제 수행 사실을 재확인했으므로 블로그의 설명 범위와 별개로 경력에 유지한다. 이 요청에서 블로그에 새로운 Validator 개발 내용을 추가하지 않았다.
 
 ## 검증
 

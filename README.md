@@ -18,7 +18,7 @@ npm.cmd run dev:debug
 | 경로                            | 역할                                                        |
 | ------------------------------- | ----------------------------------------------------------- |
 | `src/pages`                     | 한국어·영어 페이지와 블로그 라우트                          |
-| `src/data/post`                 | Markdown·MDX 블로그 원고                                    |
+| `src/data/post`                 | 주제별 하위 폴더로 관리하는 Markdown·MDX 블로그 원고        |
 | `src/components/blog`           | 목차, 섹션, 코드 펼침, 시리즈, 카드, 페이지 이동 등 공통 UI |
 | `src/assets`, `public/assets`   | 사이트에서 사용하는 이미지·동영상·정적 자산                 |
 | `src/utils/blog.ts`             | 원고 조회, 시리즈 구성, 언어 선택, 페이지 분할              |
@@ -33,7 +33,7 @@ npm.cmd run dev:debug
 
 ## 블로그 작성
 
-[블로그 템플릿 안내](templates/blog/README.md)를 참고합니다. `article.mdx` 또는 `series-root.mdx`를 `src/data/post`로 복사해 작성할 수 있습니다.
+[블로그 템플릿 안내](templates/blog/README.md)를 참고합니다. `article.mdx` 또는 `series-root.mdx`를 `src/data/post/<주제>/`로 복사해 작성할 수 있습니다. 폴더 경로는 공개 URL에 포함되지 않으며, 파일명은 전체 원고에서 유일해야 합니다.
 
 - `draft: true`인 원고는 개발 서버에서 확인할 수 있고 프로덕션 빌드에서는 제외됩니다.
 - 한·영 번역본이 모두 있으면 목록에는 선택 언어의 글만 표시합니다. 한 언어만 있으면 양쪽 목록에서 제공합니다.

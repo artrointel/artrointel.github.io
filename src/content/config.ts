@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { z, defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 
@@ -46,8 +47,26 @@ const metadataDefinition = () =>
     })
     .optional();
 
+const postFilesById = new Map<string, string>();
+
 const postCollection = defineCollection({
-  loader: glob({ pattern: ['*.md', '*.mdx'], base: 'src/data/post' }),
+  loader: glob({
+    pattern: ['**/*.md', '**/*.mdx'],
+    base: 'src/data/post',
+    generateId: ({ entry, base }) => {
+      // Folders organize sources; filenames remain the public IDs and URL slugs.
+      const id = entry
+        .split(/[\\/]/)
+        .pop()!
+        .replace(/\.(md|mdx)$/i, '');
+      const previous = postFilesById.get(id);
+      if (previous && previous !== entry && existsSync(new URL(encodeURI(previous), base))) {
+        throw new Error('Blog filenames must be unique: ' + previous + ' and ' + entry);
+      }
+      postFilesById.set(id, entry);
+      return id;
+    },
+  }),
   schema: z.object({
     publishDate: z.date().optional(),
     updateDate: z.date().optional(),

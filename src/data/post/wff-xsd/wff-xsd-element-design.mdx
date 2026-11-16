@@ -1,4 +1,5 @@
 ---
+publishDate: 2026-11-16T12:00:00+09:00
 title: 'Designing the WFF XML Schema, Part 1 — Defining and Reusing Elements, Attributes, and Types'
 excerpt: 'The principles behind the watch face XSD: rendering and behavior elements, abstract type extension, and the separation and reuse of common attributes and domain-specific types.'
 author: 'Woohyun Kim'
@@ -10,7 +11,7 @@ tags:
   - 'XSD'
   - 'Schema Design'
 language: en
-draft: true
+draft: false
 translations:
   ko: wff-xsd-element-design-ko
   en: wff-xsd-element-design
@@ -20,8 +21,8 @@ series:
   title: 'Defining and Reusing Elements, Attributes, and Types'
 metadata:
   robots:
-    index: false
-    follow: false
+    index: true
+    follow: true
 ---
 
 import { Code } from 'astro:components';
@@ -29,7 +30,7 @@ import ArticleToc from '~/components/blog/ArticleToc.astro';
 import ArticleSection from '~/components/blog/ArticleSection.astro';
 import ArticleDisclosure from '~/components/blog/ArticleDisclosure.astro';
 import WffSeriesToc from '~/components/blog/WffSeriesToc.astro';
-import watchfaceExample from '../examples/wff/watchface.xml?raw';
+import watchfaceExample from '~/data/examples/wff/watchface.xml?raw';
 
 Designing an XSD for watch face XML means defining the elements and attributes that express the rendering scene and its behavior, together with value types and composition constraints. This article explains the design and implementation introduced in the [preface](/en/wff-xsd-design-rationale).
 
