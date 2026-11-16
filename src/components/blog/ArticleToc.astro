@@ -1,5 +1,14 @@
-<nav aria-label="글 목차" class="article-toc not-prose" data-article-toc>
-  <p class="article-toc__title">목차</p>
+---
+import type { Locale } from '~/i18n';
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'ko' } = Astro.props;
+const title = locale === 'ko' ? '목차' : 'Contents';
+---
+
+<nav aria-label={locale === 'ko' ? '글 목차' : 'Article contents'} class="article-toc not-prose" data-article-toc>
+  <p class="article-toc__title">{title}</p>
   <div class="article-toc__body"><slot /></div>
 </nav>
 

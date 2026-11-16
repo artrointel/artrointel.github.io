@@ -17,7 +17,6 @@ export interface Props extends Widget {
   information?: string;
   count?: number;
   locale?: Locale;
-  includeAllLanguages?: boolean;
 }
 
 const {
@@ -26,8 +25,7 @@ const {
   linkUrl = getBlogPermalink(),
   information = await Astro.slots.render('information'),
   count = 4,
-  locale,
-  includeAllLanguages = false,
+  locale = 'en',
 
   id,
   isDark = false,
@@ -35,7 +33,7 @@ const {
   bg = await Astro.slots.render('bg'),
 } = Astro.props;
 
-const posts = APP_BLOG.isEnabled ? await findLatestPosts({ count, locale: includeAllLanguages ? undefined : locale }) : [];
+const posts = APP_BLOG.isEnabled ? await findLatestPosts({ count, locale }) : [];
 ---
 
 {

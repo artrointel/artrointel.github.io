@@ -1,0 +1,61 @@
+---
+title: '새 기술 글 제목'
+excerpt: '이 글에서 다루는 문제와 핵심 내용을 작성합니다.'
+author: 'Woohyun Kim'
+category: 'Platform Engineering'
+tags:
+  - 'Topic'
+language: ko
+draft: true
+metadata:
+  robots:
+    index: false
+    follow: false
+---
+
+import ArticleToc from '~/components/blog/ArticleToc.astro';
+import ArticleSection from '~/components/blog/ArticleSection.astro';
+import ArticleDisclosure from '~/components/blog/ArticleDisclosure.astro';
+
+문제의 배경과 이 글에서 설명할 범위를 작성합니다.
+
+<ArticleToc>
+
+1. [배경과 제약](#context)
+2. [설계와 구현](#design)
+   - [대안과 판단](#tradeoffs)
+3. [정리](#conclusion)
+
+</ArticleToc>
+
+<ArticleSection id="context" title="배경과 제약">
+
+해결할 문제, 요구사항, 설계의 제약 조건을 작성합니다.
+
+</ArticleSection>
+
+<ArticleSection id="design" title="설계와 구현">
+
+핵심 개념과 실제 구현을 설명합니다.
+
+<ArticleDisclosure title="설명에 사용할 코드 예시">
+
+```xml
+<Example enabled="true" />
+```
+
+</ArticleDisclosure>
+
+<ArticleSection id="tradeoffs" title="대안과 판단" level={3}>
+
+검토한 대안과 선택 근거를 작성합니다.
+
+</ArticleSection>
+
+</ArticleSection>
+
+<ArticleSection id="conclusion" title="정리">
+
+결과와 판단의 적용 범위, 독자에게 전달할 내용을 정리합니다.
+
+</ArticleSection>

@@ -10,6 +10,9 @@ tags:
   - 'XSD'
   - 'Schema Design'
 language: ko
+translations:
+  ko: wff-xsd-element-design-ko
+  en: wff-xsd-element-design
 draft: true
 series:
   root: wff-xsd-design-rationale-ko
@@ -24,6 +27,7 @@ metadata:
 import { Code } from 'astro:components';
 import ArticleToc from '~/components/blog/ArticleToc.astro';
 import ArticleSection from '~/components/blog/ArticleSection.astro';
+import ArticleDisclosure from '~/components/blog/ArticleDisclosure.astro';
 import WffSeriesToc from '~/components/blog/WffSeriesToc.astro';
 import watchfaceExample from '../examples/wff/watchface.xml?raw';
 
@@ -56,10 +60,9 @@ import watchfaceExample from '../examples/wff/watchface.xml?raw';
 
 먼저 워치페이스 제작자가 작성하는 간단한 XML을 보겠습니다.
 
-<details open>
-  <summary>watchface.xml — 아날로그 시계 예시</summary>
+<ArticleDisclosure title="watchface.xml — 아날로그 시계 예시">
   <Code code={watchfaceExample} lang="xml" />
-</details>
+</ArticleDisclosure>
 
 위 예시는 제작자가 `WatchFace`에 가상 캔버스의 크기를 지정하고, `Scene` 아래에 배경과 시계 눈금 이미지, `AnalogClock`의 시침·분침·초침을 배치해 아날로그 워치페이스를 구성하는 간단한 사례입니다. 각 요소의 위치와 크기는 `x`, `y`, `width`, `height` 속성으로 기술합니다.
 
@@ -89,8 +92,7 @@ import watchfaceExample from '../examples/wff/watchface.xml?raw';
 
 여기서 원자적이라는 표현은 XSD의 타입 분류가 아니라 정의를 분리하는 설계 기준입니다. 수학적 정의에서 **_well_**-definedness를 중시하듯, 워치페이스 XSD에서도 개념의 의미가 사용처에 따라 달라지지 않고 명확하게 해석되도록 정의하고자 했습니다.
 
-<details id="elements" open class="scroll-mt-24">
-  <summary class="cursor-pointer"><h3 class="inline">요소: 렌더링 구성과 동작 정의</h3></summary>
+<ArticleSection id="elements" title="요소: 렌더링 구성과 동작 정의" level={3}>
 
 요소는 렌더링 계층을 구성하는 요소와 그 동작을 기술하는 비렌더링 요소로 구분했습니다.
 
@@ -144,10 +146,9 @@ XSD는 추상 요소와 추상 타입, 타입의 확장(extension)과 제약(res
 
 이 구조로 정적인 scene 구성과 런타임 동작을 같은 문서에 선언할 수 있었습니다.
 
-</details>
+</ArticleSection>
 
-<details id="attributes" open class="scroll-mt-24">
-  <summary class="cursor-pointer"><h3 class="inline">속성: 원자적 정의를 재사용하는 XSD 사례</h3></summary>
+<ArticleSection id="attributes" title="속성: 원자적 정의를 재사용하는 XSD 사례" level={3}>
 
 좌표·크기 정의는 타입, 속성, 속성 그룹, 실제 사용처의 관계를 보여주는 대표 사례입니다. `dimensionType`을 공통 속성에서 참조하고, 속성 그룹을 조합해 범용 Part와 시계 바늘에 동일한 기하 속성을 적용합니다.
 
@@ -229,10 +230,9 @@ AbstractPartType / HourHand의 타입
 
 이는 상속이 아닌 속성의 조합입니다. 값의 타입과 개별 속성, 사용 조건, 사용처를 나누어 반복 선언을 줄인 구조입니다.
 
-</details>
+</ArticleSection>
 
-<details id="types" open class="scroll-mt-24">
-  <summary class="cursor-pointer"><h3 class="inline">타입: WFF 도메인의 값과 제약을 정의하기</h3></summary>
+<ArticleSection id="types" title="타입: WFF 도메인의 값과 제약을 정의하기" level={3}>
 
 XSD는 `xs:string`, `xs:integer`, `xs:float` 같은 내장 타입을 제공합니다. 필요한 곳에서는 이를 그대로 사용하고, WFF의 도메인에 맞는 값이나 제약이 필요하면 별도의 타입으로 정의했습니다.
 
@@ -298,7 +298,7 @@ arithmeticExpressionType
 
 표현식에는 XML 마크업과 구분해야 하는 수학 기호가 포함될 수 있어, 공개 XSD 주석에도 필요한 경우 CDATA를 사용하도록 안내합니다. 요소의 문자 데이터에는 CDATA 구간을 사용할 수 있으며, `Transform.value` 같은 속성값의 `<`, `&`는 각각 `&lt;`, `&amp;`로 이스케이프합니다.
 
-</details>
+</ArticleSection>
 
 </ArticleSection>
 

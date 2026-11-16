@@ -1,0 +1,42 @@
+---
+import type { Post } from '~/types';
+import type { Locale } from '~/i18n';
+interface Props {
+  post: Post;
+  locale?: Locale;
+}
+const { post, locale = 'en' } = Astro.props;
+const languages = post.availableLanguages ?? (post.language ? [post.language] : []);
+const korean = languages.includes('ko');
+const english = languages.includes('en');
+const text = korean && english ? '한/Eng' : korean ? '한' : 'Eng';
+const label =
+  locale === 'ko'
+    ? '지원 언어: ' + (korean && english ? '한국어, 영어' : korean ? '한국어' : '영어')
+    : 'Available in ' + (korean && english ? 'Korean and English' : korean ? 'Korean' : 'English');
+---
+
+{
+  languages.length > 0 && (
+    <span class="post-languages" role="img" aria-label={label} title={label}>
+      <span aria-hidden="true">{text}</span>
+    </span>
+  )
+}
+
+<style>
+  .post-languages {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--aw-color-text-default) 16%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--aw-color-text-default) 4%, transparent);
+    color: var(--aw-color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+</style>

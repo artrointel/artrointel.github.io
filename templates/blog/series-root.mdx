@@ -1,0 +1,39 @@
+---
+title: '새 시리즈 제목'
+excerpt: '시리즈의 목적과 다루는 내용을 간단히 작성합니다.'
+author: 'Woohyun Kim'
+category: 'Platform Engineering'
+tags:
+  - 'Topic'
+language: ko
+draft: true
+series:
+  root: example-series
+  order: 0
+  title: '새 시리즈 제목'
+metadata:
+  robots:
+    index: false
+    follow: false
+---
+
+import ArticleSection from '~/components/blog/ArticleSection.astro';
+import SeriesToc from '~/components/blog/SeriesToc.astro';
+
+시리즈를 작성한 배경과 독자에게 제공할 내용을 작성합니다.
+
+<ArticleSection id="series" title="시리즈 구성">
+
+<SeriesToc
+  showDescriptions
+  entries={[
+    { href: '/ko/example-series', title: '새 시리즈 제목' },
+    {
+      href: '/ko/example-series-1',
+      title: '1. 첫 번째 주제',
+      description: '첫 번째 글에서 다루는 내용',
+    },
+  ]}
+/>
+
+</ArticleSection>

@@ -1,0 +1,77 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Locale } from '~/i18n';
+interface Props {
+  locale?: Locale;
+}
+const { locale = 'en' } = Astro.props;
+const label = locale === 'ko' ? '맨 위로 이동' : 'Back to top';
+---
+
+<button type="button" class="back-to-top" data-back-to-top aria-label={label} title={label} hidden>
+  <Icon name="tabler:arrow-up" class="h-5 w-5" />
+</button>
+
+<style>
+  .back-to-top {
+    position: fixed;
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    z-index: 40;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--aw-color-primary) 35%, transparent);
+    border-radius: 999px;
+    background: var(--aw-color-bg-page);
+    color: var(--aw-color-primary);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 16%);
+    transition:
+      transform 160ms ease,
+      background-color 160ms ease;
+  }
+  .back-to-top[hidden] {
+    display: none;
+  }
+  .back-to-top:hover {
+    background: color-mix(in srgb, var(--aw-color-primary) 10%, var(--aw-color-bg-page));
+    transform: translateY(-2px);
+  }
+  .back-to-top:active {
+    transform: scale(0.95);
+  }
+  .back-to-top:focus-visible {
+    outline: 2px solid var(--aw-color-primary);
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .back-to-top {
+      transition: none;
+    }
+    .back-to-top:hover,
+    .back-to-top:active {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  function updateBackToTop() {
+    const button = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
+    if (button) button.hidden = window.scrollY < 400;
+  }
+  function initBackToTop() {
+    const button = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
+    if (button)
+      button.onclick = () =>
+        window.scrollTo({
+          top: 0,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        });
+    updateBackToTop();
+  }
+  window.addEventListener('scroll', updateBackToTop, { passive: true });
+  document.addEventListener('astro:page-load', initBackToTop);
+  initBackToTop();
+</script>

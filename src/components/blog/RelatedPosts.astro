@@ -14,7 +14,7 @@ export interface Props {
 
 const { post, locale } = Astro.props;
 
-const relatedPosts = post.tags ? await getRelatedPosts(post, 4) : [];
+const relatedPosts = post.tags ? await getRelatedPosts(post, 4, locale) : [];
 ---
 
 {

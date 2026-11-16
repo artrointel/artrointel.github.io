@@ -1,0 +1,50 @@
+---
+interface Props {
+  title: string;
+  open?: boolean;
+}
+const { title, open = true } = Astro.props;
+---
+
+<details open={open} class="article-disclosure">
+  <summary>{title}</summary>
+  <div class="article-disclosure__body"><slot /></div>
+</details>
+
+<style>
+  .article-disclosure {
+    margin-block: 1.5rem;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--aw-color-text-default) 14%, transparent);
+    border-radius: 0.75rem;
+  }
+  .article-disclosure > summary {
+    cursor: pointer;
+    padding: 0.875rem 1rem;
+    background: color-mix(in srgb, var(--aw-color-text-default) 3%, var(--aw-color-bg-page));
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .article-disclosure[open] > summary {
+    border-bottom: 1px solid color-mix(in srgb, var(--aw-color-text-default) 10%, transparent);
+  }
+  .article-disclosure > summary::marker {
+    color: var(--aw-color-text-muted);
+    font-size: 0.75em;
+  }
+  .article-disclosure > summary:focus-visible {
+    outline: 2px solid var(--aw-color-primary);
+    outline-offset: -3px;
+    border-radius: 0.75rem;
+  }
+  .article-disclosure__body {
+    min-width: 0;
+    padding: 1rem;
+  }
+  .article-disclosure__body > :global(:first-child) {
+    margin-top: 0;
+  }
+  .article-disclosure__body > :global(:last-child) {
+    margin-bottom: 0;
+  }
+</style>

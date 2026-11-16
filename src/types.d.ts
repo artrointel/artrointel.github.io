@@ -33,6 +33,8 @@ export interface Post {
   language?: 'ko' | 'en';
   /**  */
   translations?: PostTranslations;
+  /** Languages with an available, visible version of this article. */
+  availableLanguages?: ('ko' | 'en')[];
 
   /** Series root slug, reading order (0 for the root), and short display title. */
   series?: {

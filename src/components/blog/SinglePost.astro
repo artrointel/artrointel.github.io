@@ -1,8 +1,8 @@
 ---
 import { Icon } from 'astro-icon/components';
+import BackToTop from '~/components/blog/BackToTop.astro';
 
 import Image from '~/components/common/Image.astro';
-import LanguageSwitch from '~/components/blog/LanguageSwitch.astro';
 import PostTags from '~/components/blog/Tags.astro';
 import SocialShare from '~/components/common/SocialShare.astro';
 
@@ -47,7 +47,10 @@ const isKo = locale === 'ko';
               <>
                 {' '}
                 ·{' '}
-                <a class="hover:underline inline-block" href={locale ? `/${locale}/blog` : getPermalink(post.category.slug, 'category')}>
+                <a
+                  class="hover:underline inline-block"
+                  href={locale ? `/${locale}/blog` : getPermalink(post.category.slug, 'category')}
+                >
                   {post.category.title}
                 </a>
               </>
@@ -73,7 +76,6 @@ const isKo = locale === 'ko';
       >
         {post.excerpt}
       </p>
-      <LanguageSwitch post={post} />
 
       {
         post.image ? (
@@ -106,3 +108,5 @@ const isKo = locale === 'ko';
     </div>
   </article>
 </section>
+
+<BackToTop locale={locale ?? post.language} />

@@ -3,14 +3,15 @@ interface Props {
   id: string;
   title: string;
   open?: boolean;
+  level?: 2 | 3 | 4;
 }
-
-const { id, title, open = true } = Astro.props;
+const { id, title, open = true, level = 2 } = Astro.props;
+const Heading = ('h' + level) as 'h2' | 'h3' | 'h4';
 ---
 
-<details id={id} open={open} class="article-section scroll-mt-24">
+<details id={id} open={open} data-level={level} class="article-section scroll-mt-24">
   <summary class="article-section__summary">
-    <h2 class="article-section__heading">{title}</h2>
+    <Heading class="article-section__heading">{title}</Heading>
   </summary>
   <slot />
 </details>
@@ -19,28 +20,39 @@ const { id, title, open = true } = Astro.props;
   .article-section {
     margin-block: 2rem;
   }
-
+  .article-section ~ .article-section {
+    margin-top: 3rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--aw-color-text-default) 16%, transparent);
+  }
+  .article-section[data-level='3'] ~ .article-section[data-level='3'],
+  .article-section[data-level='4'] ~ .article-section[data-level='4'] {
+    margin-top: 2rem;
+    padding-top: 1.75rem;
+  }
   .article-section__summary {
     cursor: pointer;
   }
-
   .article-section[open] > .article-section__summary {
     margin-bottom: 1rem;
   }
-
   .article-section__summary::marker {
     color: var(--aw-color-text-muted);
     font-size: 0.75em;
   }
-
   .article-section__summary:focus-visible {
     outline: 2px solid var(--aw-color-primary);
     outline-offset: 4px;
     border-radius: 0.25rem;
   }
-
   .article-section__heading {
     display: inline;
     margin: 0;
+  }
+  @media (max-width: 480px) {
+    .article-section ~ .article-section {
+      margin-top: 2.5rem;
+      padding-top: 2rem;
+    }
   }
 </style>

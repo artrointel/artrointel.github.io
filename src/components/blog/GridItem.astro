@@ -4,6 +4,7 @@ import type { Post } from '~/types';
 
 import Image from '~/components/common/Image.astro';
 import SeriesChildren from '~/components/blog/SeriesChildren.astro';
+import PostLanguages from '~/components/blog/PostLanguages.astro';
 
 import { findImage } from '~/utils/images';
 import { getPermalink } from '~/utils/permalinks';
@@ -27,7 +28,7 @@ const link = APP_BLOG?.post?.isEnabled
 ---
 
 <article
-  class="mb-6 transition intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade"
+  class="blog-grid-card relative mb-6 transition intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade"
 >
   {
     image && (
@@ -65,10 +66,14 @@ const link = APP_BLOG?.post?.isEnabled
     )
   }
 
+  <div class="mb-2"><PostLanguages post={post} locale={locale} /></div>
   <h3 class="mb-2 font-heading text-xl font-bold leading-snug tracking-normal dark:text-slate-300 sm:text-2xl">
     {
       link ? (
-        <a class="inline-block hover:text-primary dark:hover:text-blue-700 transition ease-in duration-200" href={link}>
+        <a
+          class="blog-grid-card__title inline-block hover:text-primary dark:hover:text-blue-700 transition ease-in duration-200"
+          href={link}
+        >
           {title}
         </a>
       ) : (
@@ -80,3 +85,21 @@ const link = APP_BLOG?.post?.isEnabled
   <p class="text-base leading-7 text-muted dark:text-slate-400 sm:text-lg">{post.excerpt}</p>
   <SeriesChildren post={post} locale={locale} />
 </article>
+
+<style>
+  .blog-grid-card__title::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    content: '';
+  }
+  .blog-grid-card :global(a:not(.blog-grid-card__title)) {
+    position: relative;
+    z-index: 2;
+  }
+  .blog-grid-card:focus-within {
+    outline: 2px solid var(--aw-color-primary);
+    outline-offset: 5px;
+    border-radius: 0.375rem;
+  }
+</style>

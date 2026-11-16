@@ -4,6 +4,7 @@ import { Icon } from 'astro-icon/components';
 import Image from '~/components/common/Image.astro';
 import PostTags from '~/components/blog/Tags.astro';
 import SeriesChildren from '~/components/blog/SeriesChildren.astro';
+import PostLanguages from '~/components/blog/PostLanguages.astro';
 
 import { APP_BLOG } from 'astrowind:config';
 import type { Post } from '~/types';
@@ -71,7 +72,7 @@ const link = APP_BLOG?.post?.isEnabled
   }
   <div class="mt-0">
     <header>
-      <div class="mb-1">
+      <div class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2">
         <span class="text-sm">
           <Icon name="tabler:clock" class="w-3.5 h-3.5 inline-block -mt-0.5 dark:text-gray-400" />
           <time datetime={String(post.publishDate)} class="inline-block">{getFormattedDate(post.publishDate)}</time>
@@ -96,6 +97,7 @@ const link = APP_BLOG?.post?.isEnabled
             )
           }
         </span>
+        <PostLanguages post={post} locale={locale} />
       </div>
       <h2 class="mb-2 font-heading text-xl font-bold leading-snug tracking-normal dark:text-slate-300 sm:text-2xl">
         {
@@ -130,6 +132,7 @@ const link = APP_BLOG?.post?.isEnabled
 
 <style>
   .blog-card {
+    position: relative;
     height: 100%;
     padding: 1.5rem;
     border: 1px solid color-mix(in srgb, var(--aw-color-text-default) 14%, transparent);
@@ -159,6 +162,19 @@ const link = APP_BLOG?.post?.isEnabled
   .blog-card:active {
     background: color-mix(in srgb, var(--aw-color-primary) 5%, var(--aw-color-bg-page));
     transform: translateY(0) scale(0.995);
+  }
+
+  .blog-card__title::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: 1rem;
+    content: '';
+  }
+
+  .blog-card :global(a:not(.blog-card__title)) {
+    position: relative;
+    z-index: 2;
   }
 
   .blog-card__title {

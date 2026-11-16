@@ -2,6 +2,8 @@ import type { PaginateFunction } from 'astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import type { Post } from '~/types';
+import { archivedPostSeries } from '~/data/post-series';
+import { groupPostTranslations, selectPostsForLocale } from './post-languages';
 import { APP_BLOG } from 'astrowind:config';
 import { cleanSlug, trimSlash, BLOG_BASE, POST_PERMALINK_PATTERN, CATEGORY_BASE, TAG_BASE } from './permalinks';
 
@@ -102,7 +104,7 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
     author: author,
     language: language,
     translations: translations,
-    series,
+    series: series ?? archivedPostSeries[slug],
 
     draft: draft,
 
@@ -123,12 +125,19 @@ const load = async function (): Promise<Array<Post>> {
     .sort((a, b) => b.publishDate.valueOf() - a.publishDate.valueOf())
     .filter((post) => (import.meta.env.DEV || !post.draft) && !EXCLUDED_POST_SLUGS.has(post.slug));
 
-  return results.map((post) => {
+  const languagesBySlug = new Map<string, ('ko' | 'en')[]>();
+  for (const group of groupPostTranslations(results)) {
+    const languages = (['ko', 'en'] as const).filter((language) => group.some((post) => post.language === language));
+    for (const post of group) languagesBySlug.set(post.slug, languages);
+  }
+  const withLanguages = results.map((post) => ({ ...post, availableLanguages: languagesBySlug.get(post.slug) }));
+
+  return withLanguages.map((post) => {
     if (post.series?.root !== post.slug) return post;
 
     return {
       ...post,
-      seriesChildren: results
+      seriesChildren: withLanguages
         .filter((child) => child.slug !== post.slug && child.series?.root === post.slug)
         .sort((a, b) => a.series!.order - b.series!.order),
     };
@@ -162,9 +171,9 @@ export const fetchPosts = async (): Promise<Array<Post>> => {
 };
 
 /** List series once, while fetchPosts keeps every chapter available for its own route. */
-export const fetchListedPosts = async (): Promise<Array<Post>> => {
-  const posts = await fetchPosts();
-  return posts.filter((post) => !post.series || post.series.root === post.slug);
+export const fetchListedPosts = async (locale?: 'ko' | 'en'): Promise<Array<Post>> => {
+  const posts = (await fetchPosts()).filter((post) => !post.series || post.series.root === post.slug);
+  return locale ? selectPostsForLocale(posts, locale) : posts;
 };
 
 /** */
@@ -204,16 +213,14 @@ export const findLatestPosts = async ({
   locale?: 'ko' | 'en';
 }): Promise<Array<Post>> => {
   const _count = count || 4;
-  const posts = await fetchListedPosts();
-  const localizedPosts = locale ? posts.filter((post) => post.language === locale) : posts;
-
-  return localizedPosts.slice(0, _count);
+  const posts = await fetchListedPosts(locale);
+  return posts.slice(0, _count);
 };
 
 /** */
 export const getStaticPathsBlogList = async ({ paginate }: { paginate: PaginateFunction }) => {
   if (!isBlogEnabled || !isBlogListRouteEnabled) return [];
-  return paginate(await fetchListedPosts(), {
+  return paginate(await fetchListedPosts('en'), {
     params: { blog: BLOG_BASE || undefined },
     pageSize: blogPostsPerPage,
   });
@@ -227,10 +234,7 @@ export const getStaticPathsLocalizedBlogList = async ({
   locale: 'ko' | 'en';
 }) => {
   if (!isBlogEnabled || !isBlogListRouteEnabled) return [];
-  const posts = await fetchListedPosts();
-  // The English list also includes Korean posts, matching its existing behavior.
-  const localizedPosts = locale === 'ko' ? posts.filter((post) => post.language === 'ko') : posts;
-  return paginate(localizedPosts, { pageSize: blogPostsPerPage });
+  return paginate(await fetchListedPosts(locale), { pageSize: blogPostsPerPage });
 };
 
 /** */
@@ -248,7 +252,7 @@ export const getStaticPathsBlogPost = async () => {
 export const getStaticPathsBlogCategory = async ({ paginate }: { paginate: PaginateFunction }) => {
   if (!isBlogEnabled || !isBlogCategoryRouteEnabled) return [];
 
-  const posts = await fetchListedPosts();
+  const posts = await fetchListedPosts('en');
   const categories = {};
   posts.map((post) => {
     if (post.category?.slug) {
@@ -272,7 +276,7 @@ export const getStaticPathsBlogCategory = async ({ paginate }: { paginate: Pagin
 export const getStaticPathsBlogTag = async ({ paginate }: { paginate: PaginateFunction }) => {
   if (!isBlogEnabled || !isBlogTagRouteEnabled) return [];
 
-  const posts = await fetchListedPosts();
+  const posts = await fetchListedPosts('en');
   const tags = {};
   posts.map((post) => {
     if (Array.isArray(post.tags)) {
@@ -295,14 +299,20 @@ export const getStaticPathsBlogTag = async ({ paginate }: { paginate: PaginateFu
 };
 
 /** */
-export async function getRelatedPosts(originalPost: Post, maxResults: number = 4): Promise<Post[]> {
-  const allPosts = await fetchListedPosts();
+export async function getRelatedPosts(
+  originalPost: Post,
+  maxResults: number = 4,
+  locale: 'ko' | 'en' = originalPost.language ?? 'en'
+): Promise<Post[]> {
+  const allPosts = await fetchListedPosts(locale);
   const originalTagsSet = new Set(originalPost.tags ? originalPost.tags.map((tag) => tag.slug) : []);
 
   const postsWithScores = allPosts.reduce((acc: { post: Post; score: number }[], iteratedPost: Post) => {
     if (iteratedPost.slug === originalPost.slug) return acc;
     if (iteratedPost.slug === originalPost.series?.root) return acc;
-    if (originalPost.language && iteratedPost.language !== originalPost.language) return acc;
+    if (iteratedPost.translations?.[originalPost.language ?? 'en'] === originalPost.slug) return acc;
+    if (originalPost.series && iteratedPost.translations?.[originalPost.language ?? 'en'] === originalPost.series.root)
+      return acc;
 
     let score = 0;
     if (iteratedPost.category && originalPost.category && iteratedPost.category.slug === originalPost.category.slug) {

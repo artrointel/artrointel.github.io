@@ -10,6 +10,9 @@ tags:
   - 'XSD'
   - 'Schema Design'
 language: ko
+translations:
+  ko: wff-xsd-validation-ko
+  en: wff-xsd-validation
 draft: true
 series:
   root: wff-xsd-design-rationale-ko
@@ -23,6 +26,7 @@ metadata:
 
 import ArticleToc from '~/components/blog/ArticleToc.astro';
 import ArticleSection from '~/components/blog/ArticleSection.astro';
+import ArticleDisclosure from '~/components/blog/ArticleDisclosure.astro';
 import WffSeriesToc from '~/components/blog/WffSeriesToc.astro';
 
 WFF 명세를 XSD로 작성한 중요한 이유 중 하나는 **정의 자체를 XML 검증에 사용할 수 있다는 점**이었습니다. 이 글에서 validation은 워치페이스 XML이 XSD에 선언한 구조와 제약을 만족하는지 검사하는 유효성 검증을 의미합니다.
@@ -50,8 +54,7 @@ XSD는 표준이므로 이를 읽고 XML을 검사하는 API와 라이브러리�
 
 이어지는 검증 규칙을 설명하기 위해 WFF의 `Group` 정의를 예로 들겠습니다. `Group`은 여러 렌더링 요소와 다른 `Group`을 하위에 묶는 컨테이너입니다. 아래 `groupElement.xsd`의 선언을 기준으로 자식 요소의 구성과 속성, 값의 검증을 살펴보겠습니다.
 
-<details open>
-  <summary>groupElement.xsd — XSD 정의 발췌</summary>
+<ArticleDisclosure title="groupElement.xsd — XSD 정의 발췌">
 
 ```xml
 <xs:element name="Group">
@@ -78,7 +81,7 @@ XSD는 표준이므로 이를 읽고 XML을 검사하는 API와 라이브러리�
 </xs:element>
 ```
 
-</details>
+</ArticleDisclosure>
 
 </ArticleSection>
 

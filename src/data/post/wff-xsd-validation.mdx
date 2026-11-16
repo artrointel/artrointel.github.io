@@ -1,0 +1,209 @@
+---
+title: 'Designing the WFF XML Schema, Part 3 — Validation: Purpose and Boundaries'
+excerpt: 'What WFF element, attribute, and type declarations validate, how uniqueness constraints and XSD 1.1 assertions fit in, and how validation requirements can prompt a review of the definitions themselves.'
+author: 'Woohyun Kim'
+category: 'Platform Engineering'
+tags:
+  - 'Wear OS'
+  - 'WFF'
+  - 'XML'
+  - 'XSD'
+  - 'Schema Design'
+language: en
+draft: true
+translations:
+  ko: wff-xsd-validation-ko
+  en: wff-xsd-validation
+series:
+  root: wff-xsd-design-rationale
+  order: 3
+  title: 'Validation: Purpose and Boundaries'
+metadata:
+  robots:
+    index: false
+    follow: false
+---
+
+import ArticleToc from '~/components/blog/ArticleToc.astro';
+import ArticleSection from '~/components/blog/ArticleSection.astro';
+import ArticleDisclosure from '~/components/blog/ArticleDisclosure.astro';
+import WffSeriesToc from '~/components/blog/WffSeriesToc.astro';
+
+An important reason for specifying WFF in XSD was that **the definitions themselves could be used to validate XML**. In this article, validation means checking whether a watch face XML document satisfies the structure and constraints declared in its XSD.
+
+Because XSD is a standard, we can use existing APIs and libraries to load a schema and check XML against it. Java, for example, provides `javax.xml.validation`. Declaring the allowed elements, attributes, and values in a schema reduces the amount of code needed to check those rules individually. Development and maintenance costs were an important consideration when we adopted XSD.
+
+<ArticleToc locale="en">
+
+1. [A Concrete Example: Defining Group](#group-example)
+2. [Rules Validated by Element, Attribute, and Type Declarations](#declaration-validation)
+   - [Allowed Children and Occurrence Counts](#child-elements)
+   - [Allowed and Required Attributes](#attributes)
+   - [Value Types and Ranges](#attribute-values)
+3. [Dedicated Validation Constructs and Uniqueness](#identity-constraints)
+4. [Rules That Need More Than Structural Declarations](#conditional-rules)
+   - [Conditional Relationships Between Siblings](#sibling-rules)
+   - [Relationships Involving Both Elements and Attributes](#element-attribute-rules)
+   - [Conditional Validation in XSD 1.1](#xsd-assertions)
+5. [Reviewing Definitions Through Validation Requirements](#design-review)
+6. [Series Contents](#series)
+
+</ArticleToc>
+
+<ArticleSection id="group-example" title="A Concrete Example: Defining Group">
+
+I will use WFF's `Group` definition to explain the validation rules that follow. A `Group` is a container for rendering elements and other groups. The declarations below, from `groupElement.xsd`, provide an example of child composition, attributes, and value validation.
+
+<ArticleDisclosure title="groupElement.xsd — XSD excerpt">
+
+```xml
+<xs:element name="Group">
+  <xs:complexType>
+    <xs:all>
+      <xs:element ref="Gyro" minOccurs="0" maxOccurs="1"/>
+      <xs:element ref="Transform" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element ref="Group" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element ref="PartImage" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element ref="PartAnimatedImage" minOccurs="0" maxOccurs="unbounded"/>
+      <!-- Other child element definitions omitted -->
+    </xs:all>
+
+    <xs:attribute name="name" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:minLength value="1"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attributeGroup ref="geometricAttributesRequired"/>
+    <!-- Other attribute definitions omitted -->
+  </xs:complexType>
+</xs:element>
+```
+
+</ArticleDisclosure>
+
+</ArticleSection>
+
+<ArticleSection id="declaration-validation" title="Rules Validated by Element, Attribute, and Type Declarations">
+
+<h3 id="child-elements">Allowed Children and Occurrence Counts</h3>
+
+`all` specifies the allowed child elements and their occurrence counts without fixing the order in which different kinds of children appear. For example, this composition rule does not constrain the order of `PartImage` and `Transform` declarations within a `Group`.
+
+Other composition constructs include `sequence`, which specifies the order of child elements, and `choice`, which selects one of the allowed alternatives.
+
+The declarations above are enough to check the following structural rules. If omitted, `minOccurs` and `maxOccurs` each default to `1`.
+
+| Child element                                          | Allowed composition                 | Validation meaning                                        |
+| ------------------------------------------------------ | ----------------------------------- | --------------------------------------------------------- |
+| `Gyro`                                                 | None or one                         | Two declarations fail validation.                         |
+| `Transform`, `Group`, `PartImage`, `PartAnimatedImage` | Zero or more of each                | Each has no upper occurrence limit, and they may coexist. |
+| An element not allowed as a child of `Group`           | Cannot be placed directly inside it | For example, a direct child `Compare` fails validation.   |
+
+`minOccurs="0"` allows omission; `unbounded` places no upper limit on the occurrence count.
+
+<h3 id="attributes">Allowed and Required Attributes</h3>
+
+Attributes are checked against the element's `attribute` and `attributeGroup` declarations. In this example, `Group.name` must be present because it has `use="required"`, and cannot be an empty string because it has `minLength="1"`.
+
+Through `geometricAttributesRequired`, `Group` also requires `x`, `y`, `width`, and `height`. Constraints from reused attribute groups therefore participate in the element's validation.
+
+For example, the following `Group` supplies its required geometry attributes and `name`. Omitting `width` or adding an undeclared attribute such as `opacity` causes schema validation to fail.
+
+```xml
+<Group name="clock" x="0" y="0" width="360" height="360" />
+```
+
+XML attributes have no declaration-order semantics, so rearranging these attributes does not change the result. An element also cannot contain duplicate occurrences of the same attribute. Such duplication violates XML well-formedness and is rejected during parsing, before any additional XSD validation.
+
+<h3 id="attribute-values">Value Types and Ranges</h3>
+
+An attribute's value must also satisfy its type constraints. For example, if a geometry attribute uses an integer type, `width="wide"` is invalid.
+
+The color-related type `argbHexadecimalType` applies the following pattern constraint to strings.
+
+```xml
+<xs:simpleType name="argbHexadecimalType">
+  <xs:restriction base="xs:string">
+    <xs:pattern value="#([A-Fa-f0-9]{8}|[A-Fa-f0-9]{6})"/>
+  </xs:restriction>
+</xs:simpleType>
+```
+
+`#FF336699` and `#336699` match the pattern. `#GG336699`, which contains the non-hexadecimal character `G`, and the color name `blue` do not.
+
+</ArticleSection>
+
+<ArticleSection id="identity-constraints" title="Dedicated Validation Constructs and Uniqueness">
+
+So far, element, attribute, and type declarations have supplied the validation rules themselves. XSD also provides dedicated constructs for checking value uniqueness and references. Here, I will use `xs:unique` as an example.
+
+In `watchface.xsd`, the following rule prevents duplicate bitmap font names within a `WatchFace`.
+
+```xml
+<xs:unique name="Validation.Unique.WatchFace.BitmapFonts.BitmapFont.name">
+  <xs:selector xpath="BitmapFonts/*"/>
+  <xs:field xpath="@name"/>
+</xs:unique>
+```
+
+`selector` selects the set of elements to check, and `field` specifies the value to compare. Here, it compares the `name` values of fonts declared under `BitmapFonts`.
+
+The names of `Character` and `Word` elements within a font are checked separately for uniqueness in `bitmapFontsElement.xsd`. For example, declaring two characters with `name="0"` in the same font violates that constraint.
+
+XSD 1.1 also provides `xs:assert` for specifying conditions directly. I will cover it below in the discussion of conditional relationships.
+
+</ArticleSection>
+
+<ArticleSection id="conditional-rules" title="Rules That Need More Than Structural Declarations">
+
+A domain may have relationship rules that are difficult to express within the usual flow of defining elements, attributes, and types.
+
+<h3 id="sibling-rules">Conditional Relationships Between Siblings</h3>
+
+Consider a hypothetical rule: if a parent has three or more `PartImage` children, it must not contain a `PartAnimatedImage`. Whether one kind of element is allowed depends on the count of another kind. Specifying the occurrence count of each element independently cannot directly express that relationship.
+
+<h3 id="element-attribute-rules">Relationships Involving Both Elements and Attributes</h3>
+
+Another hypothetical rule might state that if an attribute of element A has a particular value, element B must not have a certain attribute. Again, specifying types and requiredness in the individual element and attribute definitions cannot directly express this relationship.
+
+A WFF Part permits both geometry attributes such as `x`, `y`, `width`, and `height` and a child `Transform`. We could imagine a rule that prohibits the parent's geometry attributes when a `Transform` is present. This, too, is a relationship that cannot be implemented directly through those individual element and attribute declarations.
+
+Fortunately, in WFF the geometry attributes define the base, static geometric state, while `Transform` defines dynamic geometric transformations at runtime. Their meanings therefore do not overlap, and using them together creates no conflict in the design.
+
+<h3 id="xsd-assertions">Conditional Validation in XSD 1.1</h3>
+
+XSD 1.1's `xs:assert` allows validation conditions written as XPath expressions to consider element counts and attribute values together.
+
+For example, the sibling-element condition above could be added to the parent's complex type as follows.
+
+```xml
+<xs:assert test="count(PartImage) lt 3 or empty(PartAnimatedImage)"/>
+```
+
+The condition requires either fewer than three child `PartImage` elements or no child `PartAnimatedImage` elements.
+
+The point to notice is that **this adds a validation condition separately from the declarations of element and attribute structure**. Although `xs:assert` can be placed within a complex type, it expresses an additional relationship rule rather than expressing that relationship through the child element or attribute declarations themselves.
+
+</ArticleSection>
+
+<ArticleSection id="design-review" title="Reviewing Definitions Through Validation Requirements">
+
+Increasingly complex validation conditions can signal unclear responsibilities or relationships in the definitions. We should examine whether a condition expresses a relationship the domain actually requires, or arises because responsibilities have become mixed or the same concept has acquired different meanings in different contexts. This follows the **_well_**-definedness perspective from Part 1: checking that each definition and its relationships have a clear, consistent interpretation.
+
+Finally, `assert` provides a more flexible and powerful way to express validation rules. Before using it to add a rule, however, we need to carefully review whether the definitions have appropriate responsibilities and boundaries.
+
+</ArticleSection>
+
+<ArticleSection id="series" title="Series Contents">
+
+<WffSeriesToc locale="en" />
+
+</ArticleSection>
+
+---
+
+Code source: [Public WFF XSD, version 1](https://github.com/google/watchface/tree/bbc2def58c94b18c4deec12d079b2792c2a33fef/third_party/wff/specification/documents/1), Copyright 2023 Samsung Electronics Co., Ltd, [Apache License 2.0](https://github.com/google/watchface/blob/bbc2def58c94b18c4deec12d079b2792c2a33fef/third_party/wff/LICENSE.txt). XSD excerpts omit annotations, includes, and definitions outside the explanation's scope. The XML usage examples and assertion were written for this article.
+
+References: [Java XML Validation API](https://docs.oracle.com/en/java/javase/21/docs/api/java.xml/javax/xml/validation/package-summary.html), [XML Attribute Uniqueness](https://www.w3.org/TR/REC-xml/#uniqattspec), [XSD 1.0 Primer](https://www.w3.org/TR/xmlschema-0/), [XSD 1.1: Assertions](https://www.w3.org/TR/xmlschema11-1/#cAssertions).

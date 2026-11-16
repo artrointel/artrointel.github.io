@@ -22,6 +22,18 @@ export const getStaticPaths = (async () => {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { post } = Astro.props as Props;
+const alternatePaths = {
+  en: post.translations?.en
+    ? '/en/' + post.translations.en
+    : post.language === 'en'
+      ? '/en/' + post.permalink
+      : '/en/blog',
+  ko: post.translations?.ko
+    ? '/ko/' + post.translations.ko
+    : post.language === 'ko'
+      ? '/ko/' + post.permalink
+      : '/ko/blog',
+};
 
 const url = getCanonical(getPermalink(post.permalink, 'post'));
 const image = (await findImage(post.image)) as ImageMetadata | string | undefined;
@@ -45,7 +57,7 @@ const metadata = merge(
 ) as MetaData;
 ---
 
-<Layout metadata={metadata}>
+<Layout metadata={metadata} alternatePaths={alternatePaths}>
   <SinglePost post={{ ...post, image: image }} url={url}>
     {post.Content ? <post.Content /> : <Fragment set:html={post.content || ''} />}
   </SinglePost>
