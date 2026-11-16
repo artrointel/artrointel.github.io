@@ -1,0 +1,41 @@
+<span class="article-toggle-icon" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+    <path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg>
+</span>
+
+<style>
+  .article-toggle-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--aw-color-text-default) 5%, transparent);
+    color: var(--aw-color-text-muted);
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    transition: transform 180ms ease;
+  }
+  :global(details[open] > summary) .article-toggle-icon svg {
+    transform: rotate(90deg);
+  }
+  :global(summary:hover) .article-toggle-icon,
+  :global(summary:focus-visible) .article-toggle-icon {
+    background: color-mix(in srgb, var(--aw-color-primary) 10%, transparent);
+    color: var(--aw-color-primary);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .article-toggle-icon,
+    svg {
+      transition: none;
+    }
+  }
+</style>

@@ -40,10 +40,11 @@ This series explains the initial WFF specification design and implementation, an
 1. [From Tizen to Wear OS](#from-tizen-to-wear-os)
 2. [Why XML and XSD](#why-xml-and-xsd)
 3. [Team Design Reviews and XSD Implementation](#team-design-reviews)
-4. [Reflections](#reflections)
+4. [Use in Authoring and Distribution](#use-in-authoring-and-distribution)
+5. [Reflections](#reflections)
    - [Collaboration History and Reference Material](#collaboration-history-and-reference-material)
    - [Choosing the Watch Face Runtime Renderer](#choosing-the-watch-face-runtime-renderer)
-5. [The Articles in This Series](#series)
+6. [The Articles in This Series](#series)
 
 </ArticleToc>
 
@@ -55,7 +56,11 @@ The authoring tool at the time, [GWD (Galaxy Watch Designer)](https://developer.
 
 The project began as an effort to rework the authoring tools and watch face structure for Samsung's platform transition. Creating a standard Android format was not the original objective.
 
-The project was introduced during regular meetings with Google, which was developing Wear OS. Google's positive assessment led to reviews and discussions between the development teams. Both the watch face format and the Watch Face Runtime—the module that loads it, renders it, and executes its behavior—were adopted and integrated into the Android platform. The format, initially called DWF (Declarative Watch Face) during internal development, received its official name, WFF, in that process.
+The project was introduced during regular meetings with Google, which was developing Wear OS. Google's positive assessment led to collaboration between the development teams.
+
+During my involvement in the watch face project, Samsung led development and carried out the implementation. Discussions with Google focused mainly on which features and extensions to include in subsequent versions of the watch face standard. At the code level, Samsung provided its implementation to Google for review.
+
+Both the watch face format and the Watch Face Runtime—the module that loads it, renders it, and executes its behavior—were subsequently adopted and integrated into the Android platform. The format, initially called DWF (Declarative Watch Face) during internal development, received its official name, WFF, in that process.
 
 </ArticleSection>
 
@@ -63,13 +68,21 @@ The project was introduced during regular meetings with Google, which was develo
 
 During the platform transition, we reviewed the existing XML specification. Its developers had documented and maintained it as text on an internal wiki, but interpreting and maintaining the format still depended in part on their knowledge. I wanted to improve this by defining elements, attributes, data types, and their composition in a schema that tools could interpret and validate.
 
-The XML element tree was a good fit for a rendering scene graph. Parent–child relationships between rendering nodes mapped directly to nested XML elements, while preserving the existing format's declarative model.
+1. **Reusing Existing Watch Face Assets**
 
-We rendered elements in their XML declaration order as the scene was traversed. Authors could understand the rendering structure from the nesting and ordering of elements. The [Android rendering documentation](https://developer.android.com/training/wearables/wff/effects) also describes this traversal model.
+   An important reason to retain XML was to carry forward the watch face ecosystem built around GWD. Even as Samsung watches moved to Wear OS, I expected that we could reuse the existing Tizen watch face design assets and XML-based structure. The legacy and new formats still differed, so a senior colleague on the team developed an automatic conversion utility for moving Tizen watch faces to Wear OS, which was then distributed. The official [Galaxy Watch Studio Converter](https://developer.samsung.com/gws-converter/overview.html) documentation describes this migration tool.
 
-XSD lets a specification state which elements, attributes, and types are allowed, together with constraints on their composition. A central reason for choosing it was **validation through standard validators**: the rules declared in the XSD could be used to check individual watch face XML documents for schema conformance.
+2. **A Declarative Structure for the Scene Graph**
 
-I considered direct use of the specification for validation a way to improve development quality and reduce validation costs over time. Alongside the schema structure, we therefore examined which validation rules XSD could express.
+   The XML element tree was also a good fit for a rendering scene graph. Parent–child relationships between rendering nodes mapped directly to nested XML elements, while preserving the existing format's declarative model. We rendered elements in their XML declaration order as the scene was traversed. Authors could understand the rendering structure from the nesting and ordering of elements. The [Android rendering documentation](https://developer.android.com/training/wearables/wff/effects) also describes this traversal model.
+
+3. **Using Standard Validation Tools**
+
+   Defining elements, attributes, types, and composition constraints in XSD lets **standard validators check individual watch face XML documents for schema conformance.** I considered direct use of the specification for validation a way to improve development quality and reduce validation costs over time. Alongside the schema structure, we therefore examined which validation rules XSD could express.
+
+4. **Keeping a Future Transition to JSON Schema Feasible**
+
+   When choosing XSD, I also considered JSON Schema. During that review, I found libraries that could translate XSD into JSON Schema. This led me to expect that, even if we started with XSD, reusing the existing specification would keep the effort of a future transition to a JSON-based format manageable.
 
 </ArticleSection>
 
@@ -77,9 +90,15 @@ I considered direct use of the specification for validation a way to improve dev
 
 We periodically discussed improvements to the existing XML structure within the team. Based on those discussions, I implemented the declarative model as XSD elements, attributes, and types.
 
-Adopting XSD also required a shared understanding of its syntax and definition mechanisms. As I studied it, I organized seminars to share its concepts, design philosophy, expressive capabilities, and limitations. I explained how I had defined the watch face elements, attributes, and types, and covered coding conventions for writing a consistent, unambiguous specification.
+As I took responsibility for designing and implementing the XSD, we also needed to review its syntax and definition mechanisms within the team. As I studied it, I organized seminars to share its concepts, design philosophy, expressive capabilities, and limitations. I explained how I had defined the watch face elements, attributes, and types, and covered topics such as coding conventions for writing a consistent, unambiguous specification.
 
-These reviews also addressed the organization of common types, how concrete elements should extend existing definitions, and the clarity and usability of the definitions exposed to XML authors.
+The design and implementation details are covered in [the articles that follow](#series).
+
+</ArticleSection>
+
+<ArticleSection id="use-in-authoring-and-distribution" title="Use in Authoring and Distribution">
+
+Alongside the XSD specification, I developed a Validator that takes watch face XML as input and checks its schema conformance. Google Play checks format validity during watch face uploads, and this Validator was integrated into that validation system. The validator is publicly available through [Google's official repository](https://github.com/google/watchface/tree/main/third_party/wff/specification/validator) and as a [published package](https://github.com/google/watchface/packages/2422214).
 
 </ArticleSection>
 
@@ -89,11 +108,11 @@ These reviews also addressed the organization of common types, how concrete elem
 
 Security agreements and system constraints between Samsung and Google meant that colleagues' change histories were not preserved continuously across the two companies' repositories. One regret from that collaboration is how difficult it became to trace the design and implementation process through the commit history.
 
-This series records the original design reasoning alongside the public code, providing context that helps explain its structure.
+The public code shows the resulting structure, but the reasons for choosing it and the review process are harder to reconstruct. I am writing this series to supplement the design intent and reasoning that the commit history does not fully convey.
 
 The work was managed in Samsung's internal sec.github and ecode repositories. These articles draw on my experience and recollection of that work, within the scope I can share publicly. The code explanations refer to the [public WFF XSD](https://github.com/google/watchface/tree/main/third_party/wff/specification/documents).
 
-All code explanations use version 1 from the [`Adds WFF XML validator` commit](https://github.com/google/watchface/commit/bbc2def58c94b18c4deec12d079b2792c2a33fef). The links are pinned so readers can inspect that version.
+All code explanations use version 1 from the [`Adds WFF XML validator` commit](https://github.com/google/watchface/commit/bbc2def58c94b18c4deec12d079b2792c2a33fef).
 
 ### Choosing the Watch Face Runtime Renderer
 
@@ -101,9 +120,11 @@ The Watch Face Runtime reads watch face XML, renders its declared elements, and 
 
 Given the importance of performance on watch hardware, I considered a renderer built directly on a low-level graphics API such as OpenGL ES (GLES) or Vulkan the ideal approach. Choosing an implementation also required considering the team's graphics expertise and the project's maintenance burden. Every Runtime developer would have needed to build deeper graphics expertise, and managing a low-level renderer within an already large Runtime project would have required substantial development and maintenance effort.
 
-Within those constraints, we evaluated whether Android Views could meet the requirements and concluded that they could support the performance and functionality needed for most rendering behavior. We adopted a View-based rendering implementation after considering those requirements alongside the team's development and maintenance capacity.
+Within those constraints, we evaluated whether Android Views could meet the requirements. We anticipated performance problems with watch faces that placed a heavy rendering load on the device, but expected typical watch face designs to meet our performance targets. We adopted a View-based rendering implementation after considering the required performance alongside the team's development and maintenance capacity.
 
-Now that the Runtime has been formally integrated into the Android platform, I think the hardware's performance constraints and the extensibility needed for new rendering features will eventually require moving beyond the dependency on Views.
+Extending WFF rendering features within a View-based Runtime means working within the capabilities and control exposed by the View graphics APIs. Effects such as glow, blur, reflection, and distortion can be implemented with simple shading, but our initial evaluation identified limitations in the View-based approach, including the inability to directly control multipass rendering configurations and buffer dimensions, even with RuntimeShader and RenderEffect. A limitation of this approach was that implementation constraints in the Runtime could end up limiting the designs and features WFF could support.
+
+Now that the Runtime has been formally integrated into the Android platform, I see a longer-term need to move beyond the dependency on Views, both for watch performance and for the extensibility of the standard itself.
 
 </ArticleSection>
 
@@ -116,3 +137,7 @@ The design details are divided into three articles.
 I hope this experience helps developers considering XSD for an XML specification assess its suitability and trade-offs.
 
 </ArticleSection>
+
+---
+
+References — examples of tools that generate JSON Schema from XSD: [xsd2jsonschema](https://github.com/andrewbober/xsd2jsonschema), [JSON Schema generation in Jsonix Schema Compiler](https://github.com/highsource/jsonix-schema-compiler/wiki/JSON-Schema-Generation).

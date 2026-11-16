@@ -1,4 +1,6 @@
 ---
+import ArticleToggleIcon from './ArticleToggleIcon.astro';
+
 interface Props {
   title: string;
   open?: boolean;
@@ -7,7 +9,7 @@ const { title, open = true } = Astro.props;
 ---
 
 <details open={open} class="article-disclosure">
-  <summary>{title}</summary>
+  <summary><ArticleToggleIcon /><span>{title}</span></summary>
   <div class="article-disclosure__body"><slot /></div>
 </details>
 
@@ -19,6 +21,10 @@ const { title, open = true } = Astro.props;
     border-radius: 0.75rem;
   }
   .article-disclosure > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    list-style: none;
     cursor: pointer;
     padding: 0.875rem 1rem;
     background: color-mix(in srgb, var(--aw-color-text-default) 3%, var(--aw-color-bg-page));
@@ -28,9 +34,8 @@ const { title, open = true } = Astro.props;
   .article-disclosure[open] > summary {
     border-bottom: 1px solid color-mix(in srgb, var(--aw-color-text-default) 10%, transparent);
   }
-  .article-disclosure > summary::marker {
-    color: var(--aw-color-text-muted);
-    font-size: 0.75em;
+  .article-disclosure > summary::-webkit-details-marker {
+    display: none;
   }
   .article-disclosure > summary:focus-visible {
     outline: 2px solid var(--aw-color-primary);

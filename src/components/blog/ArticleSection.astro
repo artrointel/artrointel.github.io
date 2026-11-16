@@ -1,4 +1,6 @@
 ---
+import ArticleToggleIcon from './ArticleToggleIcon.astro';
+
 interface Props {
   id: string;
   title: string;
@@ -11,6 +13,7 @@ const Heading = ('h' + level) as 'h2' | 'h3' | 'h4';
 
 <details id={id} open={open} data-level={level} class="article-section scroll-mt-24">
   <summary class="article-section__summary">
+    <ArticleToggleIcon />
     <Heading class="article-section__heading">{title}</Heading>
   </summary>
   <slot />
@@ -31,14 +34,17 @@ const Heading = ('h' + level) as 'h2' | 'h3' | 'h4';
     padding-top: 1.75rem;
   }
   .article-section__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    list-style: none;
     cursor: pointer;
   }
   .article-section[open] > .article-section__summary {
     margin-bottom: 1rem;
   }
-  .article-section__summary::marker {
-    color: var(--aw-color-text-muted);
-    font-size: 0.75em;
+  .article-section__summary::-webkit-details-marker {
+    display: none;
   }
   .article-section__summary:focus-visible {
     outline: 2px solid var(--aw-color-primary);
