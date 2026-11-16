@@ -19,6 +19,8 @@ metadata:
 
 import { Code } from 'astro:components';
 import ArticleToc from '~/components/blog/ArticleToc.astro';
+import ArticleSection from '~/components/blog/ArticleSection.astro';
+import WffSeriesToc from '~/components/blog/WffSeriesToc.astro';
 import watchfaceExample from '../examples/wff/watchface.xml?raw';
 
 워치페이스 XML의 XSD 설계에서는 렌더링 scene과 동작을 표현할 요소·속성, 값의 타입과 구성 제약을 정의해야 합니다. 이 글에서는 [머리말](/ko/wff-xsd-design-rationale-ko)에서 소개한 설계·구현의 구체적인 내용을 설명합니다.
@@ -46,7 +48,7 @@ import watchfaceExample from '../examples/wff/watchface.xml?raw';
 
 </ArticleToc>
 
-<h2 id="watchface-example">아날로그 워치페이스 XML 예시</h2>
+<ArticleSection id="watchface-example" title="아날로그 워치페이스 XML 예시">
 
 먼저 워치페이스 제작자가 작성하는 간단한 XML을 보겠습니다.
 
@@ -67,7 +69,9 @@ import watchfaceExample from '../examples/wff/watchface.xml?raw';
 
 이제 이 XML에서 사용할 요소와 속성, 값의 타입을 XSD로 어떻게 정의했는지 설명합니다. 코드 설명은 공개 버전 1을 기준으로 합니다.
 
-<h2 id="definition-roles">요소·속성·타입의 정의</h2>
+</ArticleSection>
+
+<ArticleSection id="definition-roles" title="요소·속성·타입의 정의">
 
 설계하면서 우선한 것은 유사한 정의가 기능별로 반복·확장되는 상황을 방지하는 일이었습니다. 같은 개념을 여러 곳에서 조금씩 다르게 정의하면 코드가 늘어나고, 각 정의의 차이와 적용 범위를 파악하기도 어려워집니다. 따라서 중복을 줄이면서 가독성과 정의의 명확성을 유지하기 위해 **요소(element)·속성(attribute)·타입(type)을 분리하고 가능한 한 원자적인 단위로 정의·재사용하는 것**을 핵심 원칙으로 정했습니다.
 
@@ -290,11 +294,11 @@ arithmeticExpressionType
 
 표현식에는 XML 마크업과 구분해야 하는 수학 기호가 포함될 수 있어, 공개 XSD 주석에도 필요한 경우 CDATA를 사용하도록 안내합니다. 요소의 문자 데이터에는 CDATA 구간을 사용할 수 있으며, `Transform.value` 같은 속성값의 `<`, `&`는 각각 `&lt;`, `&amp;`로 이스케이프합니다.
 
-표현식 타입을 선언했다고 해서 수식의 문법과 실행 의미가 모두 XSD로 검증되는 것은 아닙니다. 스키마 검증과 Runtime의 표현식 처리 사이의 경계는 Validation 편에서 다룹니다.
-
 </details>
 
-<h2 id="local-extensions">공통 정의와 지역적 확장</h2>
+</ArticleSection>
+
+<ArticleSection id="local-extensions" title="공통 정의와 지역적 확장">
 
 공통 정의에서 확장이 필요한 요구는 해당 기능의 범위에서 지역적으로 정의할 수 있도록 설계했습니다. 여러 기능이 공유하는 정의를 유지하면서도, 개별 기능에 필요한 세부 제약과 구성을 추가할 수 있도록 한 것입니다.
 
@@ -322,7 +326,9 @@ arithmeticExpressionType
 
 지역적 확장의 적용 기준과 정의 방식, 내부 보조 정의의 명명 규칙은 [정의의 구성과 작성 규칙 편](/ko/wff-xsd-coding-convention-ko)에서 설명합니다.
 
-<h2 id="layout-constraints">초기 설계의 제약: 적응형 레이아웃</h2>
+</ArticleSection>
+
+<ArticleSection id="layout-constraints" title="초기 설계의 제약: 적응형 레이아웃">
 
 공개 버전 1의 [`watchface.xsd`](https://github.com/google/watchface/blob/bbc2def58c94b18c4deec12d079b2792c2a33fef/third_party/wff/specification/documents/1/watchface.xsd)는 `width`와 `height`로 가상 캔버스의 크기를 정의하고, 하위 요소는 이 가상 좌표계를 기준으로 위치와 크기를 기술합니다. 다만 물리 디스플레이의 해상도·화면비(aspect ratio)에 따라 노드 간 배치 관계를 바꾸는 적응형 레이아웃은 초기 범위에 포함하지 않았습니다. 예를 들어 1:1과 다른 화면비에서 요소를 서로 다른 관계로 재배치하는 규칙은 선언할 수 없었습니다.
 
@@ -332,7 +338,9 @@ arithmeticExpressionType
 
 물리 디스플레이의 해상도, 가상 캔버스의 크기, 노드 간 배치 규칙은 각각 구분되는 설계 대상입니다. 초기 설계는 가상 좌표와 스케일링으로 대응하되 **화면비에 따른 배치 관계의 변경은 지원하지 않는 것**을 합리적인 제약으로 판단했습니다. 이후 하드웨어 다양성이나 사용 요구가 증가하면 후속 버전에서 레이아웃 요소를 확장 정의하는 방식을 고려했습니다.
 
-<h2 id="part-naming">명명에 대한 회고: Part 접두어</h2>
+</ArticleSection>
+
+<ArticleSection id="part-naming" title="명명에 대한 회고: Part 접두어">
 
 구체 Part의 요소 이름에는 공통 접두어 `Part`를 사용하도록 제안했습니다. 워치페이스 XML을 직접 작성하는 개발자가 관련 요소를 쉽게 찾을 수 있도록, 포맷의 discoverability를 고려한 결정이었습니다.
 
@@ -351,12 +359,13 @@ Part
 
 지금 돌이켜 생각해보면, IDE의 접두어 기반 탐색보다 영어 어순에 따른 명칭의 자연스러움을 우선해 `DrawPart`, `ImagePart`, `TextPart`처럼 `Part`를 접미사로 정의했을 것 같습니다.
 
-<h2 id="series">시리즈 목차</h2>
+</ArticleSection>
 
-- [머리말](/ko/wff-xsd-design-rationale-ko)
-- [1. 요소·속성·타입 설계](/ko/wff-xsd-element-design-ko)
-- [2. 정의의 구성과 작성 규칙](/ko/wff-xsd-coding-convention-ko)
-- [3. Validation](/ko/wff-xsd-validation-ko)
+<ArticleSection id="series" title="시리즈 목차">
+
+<WffSeriesToc />
+
+</ArticleSection>
 
 ---
 

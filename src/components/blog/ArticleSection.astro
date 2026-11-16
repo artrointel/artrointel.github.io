@@ -1,0 +1,46 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  open?: boolean;
+}
+
+const { id, title, open = true } = Astro.props;
+---
+
+<details id={id} open={open} class="article-section scroll-mt-24">
+  <summary class="article-section__summary">
+    <h2 class="article-section__heading">{title}</h2>
+  </summary>
+  <slot />
+</details>
+
+<style>
+  .article-section {
+    margin-block: 2rem;
+  }
+
+  .article-section__summary {
+    cursor: pointer;
+  }
+
+  .article-section[open] > .article-section__summary {
+    margin-bottom: 1rem;
+  }
+
+  .article-section__summary::marker {
+    color: var(--aw-color-text-muted);
+    font-size: 0.75em;
+  }
+
+  .article-section__summary:focus-visible {
+    outline: 2px solid var(--aw-color-primary);
+    outline-offset: 4px;
+    border-radius: 0.25rem;
+  }
+
+  .article-section__heading {
+    display: inline;
+    margin: 0;
+  }
+</style>

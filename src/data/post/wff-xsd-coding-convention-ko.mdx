@@ -18,6 +18,8 @@ metadata:
 ---
 
 import ArticleToc from '~/components/blog/ArticleToc.astro';
+import ArticleSection from '~/components/blog/ArticleSection.astro';
+import WffSeriesToc from '~/components/blog/WffSeriesToc.astro';
 
 [앞선 글](/ko/wff-xsd-element-design-ko)에서는 워치페이스 XML의 요소·속성·타입을 XSD로 정의하고 재사용하는 구조를 설명했습니다. 이 글에서는 그렇게 나눈 정의를 실제 프로젝트에서 어떻게 구성하고 관리했는지 설명합니다.
 
@@ -36,7 +38,7 @@ WFF 초기 설계의 중심 원칙은 **가능한 한 원자적인 단위로 정
 
 </ArticleToc>
 
-<h2 id="definition-files">정의와 파일의 분리 단위</h2>
+<ArticleSection id="definition-files" title="정의와 파일의 분리 단위">
 
 XSD는 정의를 여러 파일로 나누고 참조할 수 있습니다. WFF에서는 요소가 계층적으로 구성되는 만큼, 정의 파일도 그 구성에 가깝게 배치하면 직관적으로 이해하고 관리할 수 있다고 판단했습니다.
 
@@ -82,7 +84,9 @@ documents/1/
 
 개별 속성은 원자적으로 참조·재사용하면서, 관련 정의는 한 파일에서 검토할 수 있는 구성입니다. `colorAttributes.xsd`도 색상과 관련된 속성·타입을 함께 다루는 같은 방식의 사례입니다.
 
-<h2 id="local-definitions">공통 정의와 지역적 정의의 범위</h2>
+</ArticleSection>
+
+<ArticleSection id="local-definitions" title="공통 정의와 지역적 정의의 범위">
 
 여러 요소에서 공유하는 정의는 `common/`에 배치했습니다. 기하 속성과 좌표·크기 타입은 `common/attributes/`, 공통 동작 요소인 `Transform`은 `common/transform/`에 있습니다. 특정 요소 계층과 관련된 정의는 `group/renderModeType.xsd`처럼 해당 기능의 경로에 두었습니다.
 
@@ -102,7 +106,9 @@ documents/1/
 
 이 규칙은 XSD에서 이름 있는 내부 정의를 은닉할 수 없다는 한계 때문에 필요했습니다. 같은 네임스페이스의 정의를 `xs:include`로 포함하면 보조 타입도 함께 노출됩니다. 파일·디렉터리 단위의 사용 범위를 스키마로 강제할 수 없어, 이름을 통해 해당 기능 내부에서 사용할 선언임을 표시했습니다.
 
-<h2 id="file-names">이름으로 정의의 종류 구분하기</h2>
+</ArticleSection>
+
+<ArticleSection id="file-names" title="이름으로 정의의 종류 구분하기">
 
 파일명에는 낙타 표기법(camelCase)을 사용하고, 접미사로 정의의 종류를 구분하도록 했습니다. 표기법 자체에 특별한 기술적 의미를 부여하기보다 파일의 대상을 일관되게 파악하기 위한 규칙이었습니다.
 
@@ -116,7 +122,9 @@ documents/1/
 
 이는 초기 설계에서 지향한 명명 기준입니다. 공개 버전 1에는 `clock/hourHand.xsd`처럼 `Element` 접미사를 사용하지 않은 파일도 있습니다.
 
-<h2 id="preferences">Preferences: 자주 사용하는 값의 입력 지원</h2>
+</ArticleSection>
+
+<ArticleSection id="preferences" title="Preferences: 자주 사용하는 값의 입력 지원">
 
 워치페이스 XML에서 투명도를 지정할 때, 완전 투명·중간 수준·완전 불투명에 해당하는 `0`, `128`, `255`를 입력 후보에서 쉽게 선택할 수 있도록 하고자 했습니다. `Preferences` 접미사는 이처럼 XML 작성에 자주 사용하는 값을 IDE가 제안하도록 하기 위한 정의에 사용했습니다. XML을 직접 작성하는 개발자의 편의를 위한 일종의 sugar였습니다.
 
@@ -142,12 +150,13 @@ documents/1/
 
 이렇게 값의 허용 범위를 유지하면서 자주 쓰는 입력 후보를 스키마에 표현했습니다. 후보를 제안하는 구체적인 동작은 IDE의 스키마 지원에 따라 달라질 수 있습니다. 이름의 `_`는 내부 보조 정의임을, `Preferences`는 입력 지원 목적을 표시합니다.
 
-<h2 id="series">시리즈 목차</h2>
+</ArticleSection>
 
-- [머리말](/ko/wff-xsd-design-rationale-ko)
-- [1. 요소·속성·타입 설계](/ko/wff-xsd-element-design-ko)
-- [2. 정의의 구성과 작성 규칙](/ko/wff-xsd-coding-convention-ko)
-- [3. Validation](/ko/wff-xsd-validation-ko)
+<ArticleSection id="series" title="시리즈 목차">
+
+<WffSeriesToc />
+
+</ArticleSection>
 
 ---
 
