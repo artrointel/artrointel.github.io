@@ -7,15 +7,6 @@ import { groupPostTranslations, selectPostsForLocale } from './post-languages';
 import { APP_BLOG } from 'astrowind:config';
 import { cleanSlug, trimSlash, BLOG_BASE, POST_PERMALINK_PATTERN, CATEGORY_BASE, TAG_BASE } from './permalinks';
 
-const EXCLUDED_POST_SLUGS = new Set([
-  'artrointel-template-in-depth',
-  'get-started-website-with-astro-tailwind-css',
-  'how-to-customize-artrointel-to-your-brand',
-  'landing',
-  'markdown-elements-demo-post',
-  'useful-resources-to-create-websites',
-]);
-
 const generatePermalink = async ({
   id,
   slug,
@@ -53,7 +44,7 @@ const generatePermalink = async ({
 
 const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> => {
   const { id, data } = post;
-  const { Content, remarkPluginFrontmatter } = await render(post);
+  const { Content } = await render(post);
 
   const {
     publishDate: rawPublishDate = new Date(),
@@ -112,8 +103,6 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
 
     Content: Content,
     // or 'content' in case you consume from API
-
-    readingTime: remarkPluginFrontmatter?.readingTime,
   };
 };
 
@@ -123,7 +112,7 @@ const load = async function (): Promise<Array<Post>> {
 
   const results = (await Promise.all(normalizedPosts))
     .sort((a, b) => b.publishDate.valueOf() - a.publishDate.valueOf())
-    .filter((post) => (import.meta.env.DEV || !post.draft) && !EXCLUDED_POST_SLUGS.has(post.slug));
+    .filter((post) => import.meta.env.DEV || !post.draft);
 
   const languagesBySlug = new Map<string, ('ko' | 'en')[]>();
   for (const group of groupPostTranslations(results)) {

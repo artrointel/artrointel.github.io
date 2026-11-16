@@ -15,7 +15,7 @@ import rehypeKatex from 'rehype-katex';
 
 import astrowind from './vendor/integration';
 
-import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin, lazyImagesRehypePlugin } from './src/utils/frontmatter';
+import { responsiveTablesRehypePlugin, lazyImagesRehypePlugin } from './src/utils/frontmatter';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -33,30 +33,13 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname.replace(/\/$/, '') || '/';
-        return (
-          pathname === '/' ||
-          pathname === '/privacy' ||
-          pathname === '/terms' ||
-          pathname.startsWith('/en') ||
-          pathname.startsWith('/ko')
-        );
+        return pathname === '/' || pathname.startsWith('/en') || pathname.startsWith('/ko');
       },
     }),
     mdx(),
     icon({
       include: {
         tabler: ['*'],
-        'flat-color-icons': [
-          'template',
-          'gallery',
-          'approval',
-          'document',
-          'advertising',
-          'currency-exchange',
-          'voice-presentation',
-          'business-contact',
-          'database',
-        ],
       },
     }),
 
@@ -89,7 +72,7 @@ export default defineConfig({
   },
 
   markdown: {
-    remarkPlugins: [remarkMath, readingTimeRemarkPlugin],
+    remarkPlugins: [remarkMath],
     rehypePlugins: [rehypeKatex, responsiveTablesRehypePlugin, lazyImagesRehypePlugin],
   },
 

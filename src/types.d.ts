@@ -53,9 +53,6 @@ export interface Post {
   /**  */
   Content?: AstroComponentFactory;
   content?: string;
-
-  /**  */
-  readingTime?: number;
 }
 
 export interface PostTranslations {

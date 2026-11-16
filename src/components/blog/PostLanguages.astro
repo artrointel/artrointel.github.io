@@ -9,7 +9,7 @@ const { post, locale = 'en' } = Astro.props;
 const languages = post.availableLanguages ?? (post.language ? [post.language] : []);
 const korean = languages.includes('ko');
 const english = languages.includes('en');
-const text = korean && english ? '한/Eng' : korean ? '한' : 'Eng';
+const text = korean && english ? 'EN/KO' : korean ? 'KO' : 'EN';
 const label =
   locale === 'ko'
     ? '지원 언어: ' + (korean && english ? '한국어, 영어' : korean ? '한국어' : '영어')

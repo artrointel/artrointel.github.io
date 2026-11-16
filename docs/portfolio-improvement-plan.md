@@ -420,3 +420,26 @@ bottom-up 진행 방식과 WFF 블로그 초안 착수는 확정됐다. 다음�
 - SinglePost의 본문 언어 전환은 제거했다. translations 메타데이터와 헤더 EN/KO 전환은 유지하며, 언어 접두어 없는 글 주소도 헤더에서 대응 글로 이동하도록 연결했다. 템플릿 안내에도 본문 언어 버튼을 추가하지 않도록 반영했다.
 - Mali 대표 글 제목·요약·본문에서 사용자 설명에 따른 ‘2020년 한국어 번역 자료’를 강조했다. Samsung Galaxy 모바일 기기의 Mali GPU 드라이버 탑재 업무, 당시 AI 도구·기계번역만으로 원문 의도와 기술 내용을 이해하기 어려워 학습하며 번역을 기록한 배경을 추가했다. 새 대표 글의 작성일은 유지했다. 기존 세 편의 원문 및 기존 2018년 메타데이터는 보존 요청에 따라 수정하지 않았다.
 - 검증: 언어 선택 회귀 테스트 6개 통과(쌍방/단방향 번역, 미존재 번역, 잘못된 언어 참조, 단일 언어 유지, 순서·입력 보존). 개발 서버에서 각 언어 목록의 대표 글 6개 중 WFF가 선택 언어 한 개로 표시되고, Mali·Neural Network가 양쪽에 남음을 확인했다. 최대 5개 카드·이전/다음 페이지 구조와 배지를 확인했다. Chrome 데스크톱·390px 모바일·다크 모드에서 카드 빈 영역 실제 클릭과 하위 시리즈 실제 클릭, 배지의 비상호작용성, 가로 넘침 없음을 확인했다. 타입·ESLint·Prettier·빌드 결과는 세션 도구 결과를 따른다.
+
+### 2026-11-16 — 미사용 AstroWind 잔재 정리
+
+- 사용자 요청에 따라 실제 페이지·원고·작성 템플릿·빌드 설정에서의 참조를 조사한 뒤 파일 41개를 제거했다. 사용자 스테이징은 변경하지 않았다.
+- 더미 게시글 6개: artrointel-template-in-depth, get-started-website-with-astro-tailwind-css, how-to-customize-artrointel-to-your-brand, landing, markdown-elements-demo-post, useful-resources-to-create-websites. 원고 자체를 제거하고 blog.ts의 기존 슬러그 제외 목록도 없앴다.
+- 미사용 소스 18개: LanguageSwitch, SplitbeeAnalytics, DListItem, Form, Announcement, Brands, CallToAction, Contact, FAQs, Hero2, HeroText, Note, Pricing, Steps2, Testimonials, LandingLayout, MarkdownLayout, utils/directories.ts. 실제 라우트·원고·작성 템플릿·설정의 import/레이아웃 연결을 다시 조사했으며 남은 미참조 소스 모듈은 발견되지 않았다.
+- 미사용 이미지 3개: src/assets/images의 app-store.png, google-play.png, hero-image.png. 현재 SEO 이미지·회사 로고·개인 프로젝트 자산은 유지했다.
+- 사용하지 않는 기본 호스팅·CMS 설정 12개: Dockerfile, docker-compose.yml, nginx/nginx.conf, .dockerignore, .stackblitzrc, sandbox.config.json, netlify.toml, vercel.json, public/\_headers, public/decapcms/index.html, public/decapcms/config.yml, pnpm 전용 .npmrc. 실제 GitHub Pages 워크플로는 유지한다. 비어 있는 nginx·public/decapcms 폴더만 함께 제거했다.
+- 예시 약관·개인정보 페이지 2개를 제거하고 사이트맵의 해당 예외도 정리했다. 내비게이션에는 기존부터 연결되지 않았고 개인정보 페이지에는 Demo임이 명시돼 있었다. 실제 정책을 새로 작성하는 작업은 하지 않았다.
+- 더미 원고에서만 사용하던 astro-embed와 사용되지 않는 flat-color-icons 설정·패키지를 제거했다. npm uninstall --offline --ignore-scripts로 잠금 파일의 관련 패키지 33개가 제거됐고, 남은 패키지의 버전은 바뀌지 않았다.
+- README는 AstroWind 홍보·샘플 가이드에서 현재 Artrointel 프로젝트의 실행·디렉터리·작성·검사·배포 안내로 교체했다. AstroWind 런타임 vendor, 에디터 설정 스키마, LICENSE.md의 원본 MIT 저작권 표시는 보존한다. 개인 자료 tmp, docs, 재사용 templates, 실제 콘텐츠·미디어는 정리 대상으로 삼지 않았다.
+- 검증: 타입 검사 102파일 오류·경고·힌트 0개, 전체 ESLint와 언어 선택 테스트 6개 통과, 프로덕션 빌드 60페이지 통과. 주요 페이지 및 개발용 WFF 원고 22개 URL HTTP 200, 삭제한 더미 글·정책·CMS URL 404를 확인했다. 한·영 목록에 각각 대표 카드 6개, 페이지당 최대 5개, WFF 한 언어만 표시, 언어 배지가 유지된다. 기존 Mali 원문 SHA-256 3개 모두 동일하다. 배포 결과에 삭제 경로·WFF draft·docs·templates가 없다.
+- 검사 한계: npm run check는 타입·ESLint까지 통과하고 전체 Prettier에서 기존 95개 파일의 형식 차이로 실패했다. 이번 변경 파일의 Prettier는 통과했다. 관련 없는 코드·라이선스·개인 원문을 전체 자동 포맷하거나 검사 제외로 숨기지 않았다. 이 형식 차이는 파일 정리와 별도 사항으로 남긴다.
+
+### 2026-11-16 — 언어 배지 표기와 Mali 정렬 연도 보완
+
+- 정보용 언어 배지를 EN/KO, EN, KO로 통일했다. 접근성 이름과 비상호작용성은 유지한다.
+- 사용자 요청에 따라 Mali 대표 글의 publishDate를 2020년으로 옮겼다. 알려진 번역 연도에 따른 정렬 기준일로 2020-01-01을 사용하며, 실제 번역 월·일을 확인한 것은 아니다. 이 소개 페이지는 2026년에 새로 구성했고 목록에는 번역 연도를 기준으로 표시한다는 설명을 본문에 추가했다.
+- 기계번역만으로 내용을 이해하기 어려웠다는 기존 표현을, 단순 구글 번역기 수준으로는 원문의 의도와 기술 내용을 충분히 담지 못해 개발자로서 직접 학습·해석하며 한국어 번역을 진행했다는 의미로 수정했다. Mali 1·2·3 원문은 변경하지 않는다.
+
+### 2026-11-16 — 예상 읽기 시간 제거
+
+- 사용자 요청에 따라 모든 글의 ‘N분 소요/min read’ 표시를 제거했다. 글 분량으로 추산하던 readingTime 계산 플러그인·데이터 필드·타입 및 직접 의존성 reading-time·mdast-util-to-string도 정리했다. 표 반응형·이미지 lazy loading 플러그인은 유지한다. 한·영 개발 페이지에서 표시가 없고 정상 응답하는지 확인했다.
