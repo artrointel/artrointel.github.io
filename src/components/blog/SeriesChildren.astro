@@ -1,0 +1,95 @@
+---
+import { APP_BLOG } from 'astrowind:config';
+import type { Post } from '~/types';
+import type { Locale } from '~/i18n';
+import { getPermalink } from '~/utils/permalinks';
+
+interface Props {
+  post: Post;
+  locale?: Locale;
+}
+
+const { post, locale } = Astro.props;
+const children = post.seriesChildren ?? [];
+const isKorean = (post.language ?? locale) === 'ko';
+const linkFor = (child: Post) =>
+  locale ? `/${child.language ?? locale}/${child.permalink}` : getPermalink(child.permalink, 'post');
+---
+
+{
+  children.length > 0 && (
+    <nav class="series-children" aria-label={isKorean ? '시리즈 세부 글' : 'Series chapters'}>
+      <p class="series-children__label">{isKorean ? `연재 ${children.length}편` : `${children.length} chapters`}</p>
+      <ol>
+        {children.map((child) => (
+          <li>
+            <span class="series-children__number" aria-hidden="true">
+              {child.series?.order}.
+            </span>
+            {APP_BLOG.post.isEnabled ? (
+              <a href={linkFor(child)}>{child.series?.title ?? child.title}</a>
+            ) : (
+              <span>{child.series?.title ?? child.title}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<style>
+  .series-children {
+    margin-top: 1.25rem;
+    padding-left: 1rem;
+    border-left: 2px solid color-mix(in srgb, var(--aw-color-text-default) 15%, transparent);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  .series-children__label {
+    margin: 0 0 0.5rem;
+    color: var(--aw-color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .series-children ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .series-children li {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .series-children li + li {
+    margin-top: 0.375rem;
+  }
+
+  .series-children__number {
+    flex-shrink: 0;
+    color: var(--aw-color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .series-children a {
+    color: var(--aw-color-text-default);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .series-children a:hover {
+    color: var(--aw-color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .series-children a:focus-visible {
+    border-radius: 0.125rem;
+    outline: 2px solid var(--aw-color-primary);
+    outline-offset: 3px;
+  }
+</style>

@@ -68,6 +68,13 @@ const postCollection = defineCollection({
       })
       .optional(),
 
+    series: z
+      .object({
+        root: z.string(),
+        order: z.number().int().nonnegative(),
+        title: z.string(),
+      })
+      .optional(),
     metadata: metadataDefinition(),
   }),
 });

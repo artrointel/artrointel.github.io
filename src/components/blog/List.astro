@@ -11,10 +11,10 @@ export interface Props {
 const { posts, locale } = Astro.props;
 ---
 
-<ul>
+<ul class="grid gap-5 sm:gap-6">
   {
     posts.map((post) => (
-      <li class="mb-12 last:mb-0 md:mb-16">
+      <li class="min-w-0">
         <Item post={post} locale={locale} />
       </li>
     ))

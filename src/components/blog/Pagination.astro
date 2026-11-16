@@ -1,36 +1,149 @@
 ---
+import type { Page } from 'astro';
 import { Icon } from 'astro-icon/components';
 import { getPermalink } from '~/utils/permalinks';
-import Button from '~/components/ui/Button.astro';
+import type { Locale } from '~/i18n';
 
 export interface Props {
+  page?: Pick<Page, 'currentPage' | 'lastPage' | 'url'>;
   prevUrl?: string;
   nextUrl?: string;
   prevText?: string;
   nextText?: string;
+  locale?: Locale;
 }
 
-const { prevUrl, nextUrl, prevText = 'Newer posts', nextText = 'Older posts' } = Astro.props;
+const {
+  page,
+  locale = 'en',
+  prevUrl = page?.url.prev,
+  nextUrl = page?.url.next,
+  prevText = locale === 'ko' ? '이전' : 'Previous',
+  nextText = locale === 'ko' ? '다음' : 'Next',
+} = Astro.props;
+const firstUrl = page ? (page.url.first ?? page.url.current).replace(/\/$/, '') : '';
+const firstNumber = page ? Math.max(1, Math.min(page.currentPage - 2, page.lastPage - 4)) : 1;
+const numbers = page ? Array.from({ length: Math.min(5, page.lastPage) }, (_, i) => firstNumber + i) : [];
+const pageUrl = (number: number) => getPermalink(number === 1 ? firstUrl : firstUrl + '/' + number);
 ---
 
 {
-  (prevUrl || nextUrl) && (
-    <div class="container flex">
-      <div class="flex flex-row mx-auto container justify-between">
-        <Button
-          variant="tertiary"
-          class={`md:px-3 px-3 mr-2 ${!prevUrl ? 'invisible' : ''}`}
-          href={getPermalink(prevUrl)}
-        >
-          <Icon name="tabler:chevron-left" class="w-6 h-6" />
-          <p class="ml-2">{prevText}</p>
-        </Button>
-
-        <Button variant="tertiary" class={`md:px-3 px-3 ${!nextUrl ? 'invisible' : ''}`} href={getPermalink(nextUrl)}>
-          <span class="mr-2">{nextText}</span>
-          <Icon name="tabler:chevron-right" class="w-6 h-6" />
-        </Button>
-      </div>
-    </div>
+  (page ? page.lastPage > 1 : prevUrl || nextUrl) && (
+    <nav class="blog-pagination" aria-label={locale === 'ko' ? '블로그 페이지' : 'Blog pages'}>
+      {prevUrl ? (
+        <a class="blog-pagination__direction" href={getPermalink(prevUrl)} rel="prev" aria-label={prevText}>
+          <Icon name="tabler:chevron-left" class="h-4 w-4" />
+          <span>{prevText}</span>
+        </a>
+      ) : (
+        <span class="blog-pagination__direction blog-pagination__disabled" aria-disabled="true">
+          <Icon name="tabler:chevron-left" class="h-4 w-4" />
+          <span>{prevText}</span>
+        </span>
+      )}
+      <ol>
+        {numbers.map((number) => (
+          <li>
+            <a
+              href={pageUrl(number)}
+              aria-current={number === page?.currentPage ? 'page' : undefined}
+              aria-label={locale === 'ko' ? number + '페이지' : 'Page ' + number}
+            >
+              {number}
+            </a>
+          </li>
+        ))}
+      </ol>
+      {nextUrl ? (
+        <a class="blog-pagination__direction" href={getPermalink(nextUrl)} rel="next" aria-label={nextText}>
+          <span>{nextText}</span>
+          <Icon name="tabler:chevron-right" class="h-4 w-4" />
+        </a>
+      ) : (
+        <span class="blog-pagination__direction blog-pagination__disabled" aria-disabled="true">
+          <span>{nextText}</span>
+          <Icon name="tabler:chevron-right" class="h-4 w-4" />
+        </span>
+      )}
+    </nav>
   )
 }
+
+<style>
+  .blog-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    margin-top: 2.5rem;
+  }
+  .blog-pagination ol {
+    display: flex;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .blog-pagination a,
+  .blog-pagination__disabled {
+    display: flex;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border: 1px solid color-mix(in srgb, var(--aw-color-text-default) 14%, transparent);
+    border-radius: 0.625rem;
+    color: var(--aw-color-text-default);
+    font-size: 0.875rem;
+    text-decoration: none;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 160ms ease;
+  }
+  .blog-pagination__direction {
+    padding-inline: 0.75rem;
+  }
+  .blog-pagination a:hover {
+    border-color: var(--aw-color-primary);
+    background: color-mix(in srgb, var(--aw-color-primary) 8%, var(--aw-color-bg-page));
+  }
+  .blog-pagination a[aria-current='page'] {
+    border-color: var(--aw-color-primary);
+    background: var(--aw-color-primary);
+    color: white;
+    font-weight: 700;
+  }
+  .blog-pagination a:active {
+    transform: scale(0.95);
+  }
+  .blog-pagination a:focus-visible {
+    outline: 2px solid var(--aw-color-primary);
+    outline-offset: 3px;
+  }
+  .blog-pagination__disabled {
+    opacity: 0.35;
+  }
+  @media (max-width: 480px) {
+    .blog-pagination a,
+    .blog-pagination__disabled {
+      min-width: 2rem;
+    }
+
+    .blog-pagination__direction span {
+      display: none;
+    }
+    .blog-pagination__direction {
+      padding-inline: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .blog-pagination a {
+      transition: none;
+    }
+    .blog-pagination a:active {
+      transform: none;
+    }
+  }
+</style>

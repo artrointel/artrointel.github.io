@@ -11,7 +11,7 @@ metadata:
   title:
     default: Artrointel
     template: '%s | Artrointel'
-  description: 'Woohyun Kim''s portfolio, resume, projects, and engineering notes on Android graphics, platform engineering, and practical AI.'
+  description: "Woohyun Kim's portfolio, resume, projects, and engineering notes on Android graphics, platform engineering, and practical AI."
   robots:
     index: true
     follow: true
@@ -29,7 +29,7 @@ i18n:
 apps:
   blog:
     isEnabled: true
-    postsPerPage: 6
+    postsPerPage: 5
 
     post:
       isEnabled: true

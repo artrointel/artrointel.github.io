@@ -1,0 +1,47 @@
+---
+import type { Page } from 'astro';
+import type { Post } from '~/types';
+import type { Locale } from '~/i18n';
+import Layout from '~/layouts/PageLayout.astro';
+import BlogList from '~/components/blog/List.astro';
+import Headline from '~/components/blog/Headline.astro';
+import Pagination from '~/components/blog/Pagination.astro';
+import { blogListRobots } from '~/utils/blog';
+
+interface Props {
+  page: Page<Post>;
+  locale: Locale;
+}
+
+const { page, locale } = Astro.props;
+const isKorean = locale === 'ko';
+const subtitle = isKorean
+  ? '그래픽스 · 플랫폼 아키텍처 · AI 분야의 기술 분석 및 개발 기록입니다.'
+  : 'Insights, tutorials, and engineering notes on graphics, platforms, and AI.';
+const metadata = {
+  title: `${isKorean ? '블로그' : 'Blog'}${page.currentPage > 1 ? (isKorean ? ` | ${page.currentPage}페이지` : ` | Page ${page.currentPage}`) : ''}`,
+  description: isKorean
+    ? '김우현의 그래픽스, 플랫폼 아키텍처와 AI 분야 기술 분석 및 개발 기록입니다.'
+    : 'Articles, tutorials, and engineering notes from Woohyun Kim in English and Korean.',
+  robots: {
+    index: blogListRobots?.index && page.currentPage === 1,
+    follow: blogListRobots?.follow,
+  },
+  openGraph: { type: 'blog', locale: isKorean ? 'ko' : 'en' },
+};
+---
+
+<Layout
+  metadata={metadata}
+  locale={locale}
+  alternatePaths={{
+    en: locale === 'en' ? page.url.current : '/en/blog',
+    ko: locale === 'ko' ? page.url.current : '/ko/blog',
+  }}
+>
+  <section class="mx-auto max-w-4xl px-6 py-12 sm:px-6 sm:py-16 lg:py-20">
+    <Headline subtitle={subtitle}>{isKorean ? '블로그' : 'The Blog'}</Headline>
+    <BlogList posts={page.data} locale={locale} />
+    <Pagination page={page} locale={locale} />
+  </section>
+</Layout>

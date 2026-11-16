@@ -34,6 +34,14 @@ export interface Post {
   /**  */
   translations?: PostTranslations;
 
+  /** Series root slug, reading order (0 for the root), and short display title. */
+  series?: {
+    root: string;
+    order: number;
+    title: string;
+  };
+  seriesChildren?: Post[];
+
   /**  */
   metadata?: MetaData;
 

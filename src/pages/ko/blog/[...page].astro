@@ -1,0 +1,13 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import LocalizedBlogList from '~/components/blog/LocalizedBlogList.astro';
+import { getStaticPathsLocalizedBlogList } from '~/utils/blog';
+
+export const getStaticPaths = (async ({ paginate }) =>
+  getStaticPathsLocalizedBlogList({ paginate, locale: 'ko' })) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { page } = Astro.props;
+---
+
+<LocalizedBlogList page={page} locale="ko" />

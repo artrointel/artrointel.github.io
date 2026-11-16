@@ -3,6 +3,7 @@ import type { ImageMetadata } from 'astro';
 import { Icon } from 'astro-icon/components';
 import Image from '~/components/common/Image.astro';
 import PostTags from '~/components/blog/Tags.astro';
+import SeriesChildren from '~/components/blog/SeriesChildren.astro';
 
 import { APP_BLOG } from 'astrowind:config';
 import type { Post } from '~/types';
@@ -18,6 +19,7 @@ export interface Props {
 }
 
 const { post, locale } = Astro.props;
+const title = post.seriesChildren?.length ? (post.series?.title ?? post.title) : post.title;
 const image = (await findImage(post.image)) as ImageMetadata | undefined;
 const postLocale = locale ? (post.language ?? locale) : undefined;
 
@@ -28,9 +30,7 @@ const link = APP_BLOG?.post?.isEnabled
   : '';
 ---
 
-<article
-  class={`max-w-md mx-auto md:max-w-none grid gap-6 md:gap-8 intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade ${image ? 'md:grid-cols-2' : ''}`}
->
+<article class={`blog-card grid gap-6 md:gap-8 ${image ? 'md:grid-cols-2' : ''}`}>
   {
     image &&
       (link ? (
@@ -100,20 +100,22 @@ const link = APP_BLOG?.post?.isEnabled
       <h2 class="mb-2 font-heading text-xl font-bold leading-snug tracking-normal dark:text-slate-300 sm:text-2xl">
         {
           link ? (
-            <a
-              class="inline-block hover:text-primary dark:hover:text-blue-700 transition ease-in duration-200"
-              href={link}
-            >
-              {post.title}
+            <a class="blog-card__title inline-block" href={link}>
+              {title}
             </a>
           ) : (
-            post.title
+            title
           )
         }
       </h2>
     </header>
 
-    {post.excerpt && <p class="flex-grow text-base leading-7 text-muted dark:text-slate-400 sm:text-lg">{post.excerpt}</p>}
+    {
+      post.excerpt && (
+        <p class="flex-grow text-base leading-7 text-muted dark:text-slate-400 sm:text-lg">{post.excerpt}</p>
+      )
+    }
+    <SeriesChildren post={post} locale={locale} />
     {
       post.tags && Array.isArray(post.tags) ? (
         <footer class="mt-5">
@@ -125,3 +127,69 @@ const link = APP_BLOG?.post?.isEnabled
     }
   </div>
 </article>
+
+<style>
+  .blog-card {
+    height: 100%;
+    padding: 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--aw-color-text-default) 14%, transparent);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--aw-color-text-default) 2%, var(--aw-color-bg-page));
+    box-shadow: 0 1px 3px rgb(0 0 0 / 4%);
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+
+  @media (hover: hover) {
+    .blog-card:hover {
+      border-color: color-mix(in srgb, var(--aw-color-primary) 45%, transparent);
+      box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+      transform: translateY(-2px);
+    }
+  }
+
+  .blog-card:focus-within {
+    border-color: var(--aw-color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--aw-color-primary) 12%, transparent);
+  }
+
+  .blog-card:active {
+    background: color-mix(in srgb, var(--aw-color-primary) 5%, var(--aw-color-bg-page));
+    transform: translateY(0) scale(0.995);
+  }
+
+  .blog-card__title {
+    transition: color 180ms ease;
+  }
+
+  .blog-card__title:hover {
+    color: var(--aw-color-primary);
+  }
+
+  .blog-card :global(a:focus-visible) {
+    border-radius: 0.2rem;
+    outline: 2px solid var(--aw-color-primary);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 480px) {
+    .blog-card {
+      padding: 1.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blog-card,
+    .blog-card__title {
+      transition: none;
+    }
+
+    .blog-card:hover,
+    .blog-card:active {
+      transform: none;
+    }
+  }
+</style>
