@@ -473,3 +473,12 @@ bottom-up 진행 방식과 WFF 블로그 초안 착수는 확정됐다. 다음�
 
 - 사용자 확인: 정식 명칭은 AI Effect이며, VanillaVibes(VV)는 사용자가 직접 지은 프로젝트명이다. 이후 관련 기록에서도 두 명칭을 구분한다.
 - 한·영 경력 문장을 Galaxy 기기의 AI 비주얼 이펙트 공통 렌더링 라이브러리 개발로 간결하게 정리했다. RenderEffect·모든 AI 기능 적용·One UI 버전 및 지속 적용 설명은 요약에서 생략하고, 영상 모달의 표시명도 AI Effect (VanillaVibes)로 맞췄다.
+
+### 2026-11-16 — 수상 명칭 정정과 논문·수상 근거 링크
+
+- K-Hackathon 3의 한·영 Resume 및 About에서 대상·Grand Award 표기를 최우수상·Top Prize로 정정하고, 금오공과대학교 컴퓨터소프트웨어공학전공 공식 수상 기록을 연결했다. 검색 색인 본문에 김우현을 포함한 수상자, 2015-09-09, 최우수상·장관상, Globell 첨부 파일이 확인된다. 게시일 2022-01-04는 수상일과 구분한다. 원문 직접 열기는 조사 도구에서 실패했다.
+- 학교 기록: https://eng.kumoh.ac.kr/cs/sub0604.do?article.offset=120&articleLimit=10&articleNo=339942&mode=view
+- 2016년 AIP Advances 논문은 KAIST 저장소의 검색 색인 원문에서 세 저자와 소속, DOI를 확인했다. 경력 페이지의 이전 scitation PDF 주소를 DOI와 KAIST PDF 링크로 갱신했다. DOI https://doi.org/10.1063/1.4963834 / PDF https://koasas.kaist.ac.kr/bitstream/10203/214294/1/97765.pdf . 조사 도구에서 DOI는 403, KAIST 직접 접근은 JavaScript 안내가 반환되었으므로 모든 환경에서의 원문 접근을 보장하지 않는다.
+- KIT Engineering Fair 2014 은상 및 HPCSS@UNIST 2014 개인 수상에 대해서는 이번 검색에서 독립적인 공개 수상 기록을 찾지 못했다. 기존 내용은 유지했다. 본인 포트폴리오 PDF를 외부 입증 자료로 다시 연결하지 않았다.
+- HPCSS는 UNIST 공식 행사 안내만 확인했다: https://usc.unist.ac.kr/2014-hpc-summer-school-unist-2014/ . 행사 개최와 교육 내용의 근거이며 개인 수상 근거가 아니므로 수상 링크로 추가하지 않았다.
+- 과거 본인 포트폴리오 PDF의 HPCSS 명칭은 장려상 및 공헌상으로 현 경력 페이지의 우수 기여상과 차이가 있다. 이번 검색으로 공식 수상 명칭을 확정할 수 없어 변경하지 않았다.

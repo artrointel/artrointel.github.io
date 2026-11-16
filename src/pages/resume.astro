@@ -153,7 +153,7 @@ const wonderlandVideos = [
             'Software Engineer (Wonderland & AI Effects) <br /> <span class="font-normal">Samsung Electronics</span> <br /> <span class="text-sm font-normal">2023 - 2025 (Primary role)</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
              <li><button type="button" class="vv-link text-primary hover:underline font-semibold" data-modal-open="wonderland-modal" aria-haspopup="dialog" aria-controls="wonderland-modal">Wonderland</button>: Served as a core developer for the "Wallpaper Transition Effects" section of 'Wonderland' (Good Lock).</li>
-             <li>Developed <button type="button" class="vv-link text-primary hover:underline font-semibold" data-modal-open="vanillavibes-modal" aria-haspopup="dialog" aria-controls="vanillavibes-modal">AI Effect</button> (project name: VanillaVibes), a shared rendering library for AI visual effects on Galaxy devices.</li>
+             <li>Developed <button type="button" class="vv-link text-primary hover:underline font-semibold" data-modal-open="vanillavibes-modal" aria-haspopup="dialog" aria-controls="vanillavibes-modal">AI Effect</button> (project name: VanillaVibes), a shared rendering library for AI visual effects on Galaxy devices, shipped starting with One UI 7.0.</li>
              <li>Internal Graphic Libs: Optimized internal graphics library components, including Transparent Video Player and Skottie View, to improve rendering performance and runtime stability.</li>
            </ul>`,
           icon: 'tabler:briefcase',
@@ -293,11 +293,11 @@ const wonderlandVideos = [
         {
           title: 'Journal Publication (2016)',
           description:
-            'Seongsoo Choi, <strong>Woohyun Kim</strong>, and Jongho Kim, "Compression of Hamiltonian matrix: Application to spin-1/2 Heisenberg square lattice," AIP Advances (2016). <a class="resume-link" href="https://aip.scitation.org/doi/pdf/10.1063/1.4963834" target="_blank" rel="noopener">PDF</a>.',
+            'Seongsoo Choi, <strong>Woohyun Kim</strong>, and Jongho Kim, "Compression of Hamiltonian matrix: Application to spin-1/2 Heisenberg square lattice," AIP Advances (2016). <span class="reference-links"><a class="reference-link" href="https://doi.org/10.1063/1.4963834" target="_blank" rel="noopener noreferrer">DOI</a><a class="reference-link" href="https://koasas.kaist.ac.kr/bitstream/10203/214294/1/97765.pdf" target="_blank" rel="noopener noreferrer">PDF (KAIST)</a></span>',
         },
         {
-          title: 'K-Hackathon 3 (2015): Grand Award (Minister Award)',
-          description: 'Received the highest honor for "Team Globell" (Web-based global free internet phone service).',
+          title: 'K-Hackathon 3 (2015): Top Prize (Minister of Science, ICT and Future Planning Award)',
+          description: 'Received the top prize for "Team Globell" (Web-based global free internet phone service).<span class="reference-links"><a class="reference-link" href="https://eng.kumoh.ac.kr/cs/sub0604.do?article.offset=120&amp;articleLimit=10&amp;articleNo=339942&amp;mode=view" target="_blank" rel="noopener noreferrer">University award record</a></span>',
         },
         {
           title: 'KIT Engineering Fair (2014): Silver Award',
@@ -1181,19 +1181,19 @@ const wonderlandVideos = [
     color: #bfdbfe;
   }
 
-  :global(.resume-content a),
+  :global(.resume-content a:not(.reference-link)),
   :global(.resume-content .resume-link) {
     color: #2563eb !important;
     font-weight: 600 !important;
   }
 
-  :global(.resume-content a:hover),
+  :global(.resume-content a:not(.reference-link):hover),
   :global(.resume-content .resume-link:hover) {
     text-decoration: underline;
     text-underline-offset: 2px;
   }
 
-  :global(html.dark) .resume-content a,
+  :global(html.dark) .resume-content a:not(.reference-link),
   :global(html.dark) .resume-content .resume-link {
     color: #60a5fa !important;
   }
