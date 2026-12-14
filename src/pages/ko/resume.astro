@@ -1,5 +1,6 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
+import { profileLinks } from '~/data/profile-links';
 import Hero from '~/components/widgets/Hero.astro';
 import Steps from '~/components/widgets/Steps.astro';
 import Features3 from '~/components/widgets/Features3.astro';
@@ -71,7 +72,7 @@ const metadata = {
           </div>
           <div class="flex flex-col items-center gap-2">
             <a
-              href="https://metaintelligence.github.io/"
+              href={profileLinks.metaIntelligence}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="메타인텔리전스 로고"
@@ -96,7 +97,7 @@ const metadata = {
             '개발 이사 (Executive Director) <br /> <span class="font-normal">코어 개발자 · 메타인텔리전스</span> <br /> <span class="text-sm font-normal">2025 - 2026.07.27</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
             <li>개발 이사 겸 코어 개발자로서 주요 기술 과제의 설계, 구현 및 기술 의사결정을 주도했습니다.</li>
-            <li><a class="resume-link" href="https://metaintelligence.github.io/solutions/mvi" target="_blank" rel="noopener noreferrer">MVI (Meta Vision AI)</a>: 제조 결함 탐지 제품의 공개 버전을 완성했습니다. GAN · Stable Diffusion 기반 풀스택 개발과 음영 대응 비전 탐지를 구현했습니다.</li>
+            <li><a class="resume-link" href="${profileLinks.mvi}" target="_blank" rel="noopener noreferrer">MVI (Meta Vision AI)</a>: 제조 결함 탐지 제품의 공개 버전을 완성했습니다. GAN · Stable Diffusion 기반 풀스택 개발과 음영 대응 비전 탐지를 구현했습니다.</li>
             <li><a class="resume-link" href="https://namespring-web.vercel.app/" target="_blank" rel="noopener noreferrer">Namespring</a>: 이름 추천 서비스의 백엔드와 React · Vite 기반 프론트엔드를 설계·개발해 공개 서비스로 완성했습니다.</li>
           </ul>`,
           icon: 'tabler:briefcase',
@@ -105,7 +106,7 @@ const metadata = {
           title:
             '소프트웨어 엔지니어 <br /> <span class="font-normal">Wonderland · AI Effects, 삼성전자</span> <br /> <span class="text-sm font-normal">2023 - 2025 · 주 역할</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
-            <li><button type="button" class="resume-detail-link" data-modal-open="wonderland-modal" aria-haspopup="dialog" aria-controls="wonderland-modal">Wonderland</button> (Good Lock)의 Wallpaper Transition Effects 코어 개발을 담당했습니다.</li>
+            <li><button type="button" class="resume-detail-link" data-modal-open="wonderland-modal" aria-haspopup="dialog" aria-controls="wonderland-modal">Wonderland</button> (<a class="resume-link" href="${profileLinks.goodLock}" target="_blank" rel="noopener noreferrer">Good Lock</a>)의 Wallpaper Transition Effects 코어 개발을 담당했습니다.</li>
             <li>Galaxy 기기의 AI 비주얼 이펙트 공통 렌더링 라이브러리 <button type="button" class="resume-detail-link" data-modal-open="vanillavibes-modal" aria-haspopup="dialog" aria-controls="vanillavibes-modal">AI Effect</button>(프로젝트명: VanillaVibes)를 개발했으며, One UI 7.0부터 탑재되었습니다.</li>
             <li>Transparent Video Player와 Skottie View 등 사내 그래픽스 라이브러리의 렌더링 성능과 런타임 안정성을 개선했습니다.</li>
           </ul>`,
@@ -125,9 +126,9 @@ const metadata = {
           title:
             'Android 그래픽스 엔지니어 <br /> <span class="font-normal">삼성전자</span> <br /> <span class="text-sm font-normal">2019 - 2020</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
-            <li>Runtime Gradient Blur와 멀티 윈도우 블러 효과를 구현했습니다. 관련 특허군에는 <a class="resume-link" href="https://patents.google.com/patent/US12511803B2/en" target="_blank" rel="noopener">US12511803B2</a>와 <a class="resume-link" href="https://patents.google.com/patent/EP4167190B1/en" target="_blank" rel="noopener">EP4167190B1</a>이 있습니다.</li>
+            <li>Runtime Gradient Blur와 <a class="resume-link" href="/ko/android-blur-view-within-multi-windows-ko/">멀티 윈도우 블러</a> 효과를 구현했습니다. 관련 특허군에는 <a class="resume-link" href="https://patents.google.com/patent/US12511803B2/en" target="_blank" rel="noopener">US12511803B2</a>와 <a class="resume-link" href="https://patents.google.com/patent/EP4167190B1/en" target="_blank" rel="noopener">EP4167190B1</a>이 있습니다.</li>
             <li>윈도우에 독립적인 Android View 블러를 PoC와 보고서로 검증했고 이후 담당 팀을 통해 삼성 스마트폰에 적용됐습니다.</li>
-            <li>오픈소스 <a class="resume-link" href="https://tympanus.net/Development/RainEffect/" target="_blank" rel="noopener">RainEffect</a>를 분석해 삼성 사내 워치 페이스의 <a class="resume-link" href="https://youtu.be/ZGL_8u3thSU?t=14" target="_blank" rel="noopener">Weather-Raindrop</a> 렌더링을 구현했습니다.</li>
+            <li>오픈소스 <a class="resume-link" href="${profileLinks.rainEffect}" target="_blank" rel="noopener">RainEffect</a>를 분석해 삼성 사내 워치 페이스의 <a class="resume-link" href="${profileLinks.weatherRaindrop}" target="_blank" rel="noopener">Weather-Raindrop</a> 렌더링을 구현했습니다.</li>
           </ul>`,
           icon: 'tabler:brand-android',
         },
@@ -165,7 +166,8 @@ const metadata = {
           description: `<ul class="list-disc pl-5 space-y-1">
             <li>삼성소프트웨어멤버십 24-1기 정회원으로 선발됐습니다.</li>
             <li>2014년부터 2015년까지 교육팀장으로 활동했습니다.</li>
-            <li><button type="button" class="resume-detail-link" data-modal-open="seminar-3d-math-modal" aria-haspopup="dialog" aria-controls="seminar-3d-math-modal">3D 프로그래밍을 위한 벡터·행렬·쿼터니언</button>과 <button type="button" class="resume-detail-link" data-modal-open="seminar-openmp-modal" aria-haspopup="dialog" aria-controls="seminar-openmp-modal">OpenMP·MPI 입문</button> 세미나를 진행했습니다.</li>
+            <li><a class="resume-link" href="${profileLinks.mathSlides}" target="_blank" rel="noopener noreferrer">3D 프로그래밍을 위한 벡터·행렬·쿼터니언</a> 세미나를 진행했습니다. <button type="button" class="resume-detail-link" data-modal-open="seminar-3d-math-modal" aria-haspopup="dialog" aria-controls="seminar-3d-math-modal" aria-label="3D 수학 세미나 미리보기">미리보기</button></li>
+            <li><a class="resume-link" href="${profileLinks.openMpSlides}" target="_blank" rel="noopener noreferrer">OpenMP·MPI 입문</a> 세미나를 진행했습니다. <button type="button" class="resume-detail-link" data-modal-open="seminar-openmp-modal" aria-haspopup="dialog" aria-controls="seminar-openmp-modal" aria-label="OpenMP·MPI 세미나 미리보기">미리보기</button></li>
             <li>3D 게임 엔진과 교량 시뮬레이션 프로젝트 <button type="button" class="resume-detail-link" data-modal-open="crossbridge-modal" aria-haspopup="dialog" aria-controls="crossbridge-modal">Cross the Bridge</button>를 이끌고 물리 엔진 RPEngine을 개발했습니다.</li>
             <li>외부 집단지성을 활용한 음성 기반 Android 시스템 서비스 <button type="button" class="resume-detail-link" data-modal-open="smartvoice-modal" aria-haspopup="dialog" aria-controls="smartvoice-modal">SmartVoice</button>와 관련 AOSP 플랫폼 변경을 개발했습니다.</li>
           </ul>`,
@@ -227,12 +229,12 @@ const metadata = {
       items={[
         {
           title: '학술지 논문 (2016)',
-          description:
-            'Seongsoo Choi, <strong>Woohyun Kim</strong>, Jongho Kim, "Compression of Hamiltonian matrix: Application to spin-1/2 Heisenberg square lattice," AIP Advances (2016). <span class="reference-links"><a class="reference-link" href="https://doi.org/10.1063/1.4963834" target="_blank" rel="noopener noreferrer">DOI</a><a class="reference-link" href="https://koasas.kaist.ac.kr/bitstream/10203/214294/1/97765.pdf" target="_blank" rel="noopener noreferrer">PDF (KAIST)</a></span>',
+          description: `Seongsoo Choi, <strong>Woohyun Kim</strong>, Jongho Kim, "Compression of Hamiltonian matrix: Application to spin-1/2 Heisenberg square lattice," AIP Advances (2016). <span class="reference-links"><a class="reference-link" href="https://doi.org/10.1063/1.4963834" target="_blank" rel="noopener noreferrer">DOI</a><a class="reference-link" href="${profileLinks.paperPdf}" target="_blank" rel="noopener noreferrer">PDF (Semantic Scholar)</a></span>`,
         },
         {
           title: 'K-Hackathon 3 (2015): 최우수상·미래창조과학부 장관상',
-          description: '웹 기반 글로벌 무료 인터넷 전화 서비스 Team Globell로 최우수상을 수상했습니다.<span class="reference-links"><a class="reference-link" href="https://eng.kumoh.ac.kr/cs/sub0604.do?article.offset=120&amp;articleLimit=10&amp;articleNo=339942&amp;mode=view" target="_blank" rel="noopener noreferrer">학교 수상 기록</a></span>',
+          description:
+            '웹 기반 글로벌 무료 인터넷 전화 서비스 Team Globell로 최우수상을 수상했습니다.<span class="reference-links"><a class="reference-link" href="https://eng.kumoh.ac.kr/cs/sub0604.do?article.offset=120&amp;articleLimit=10&amp;articleNo=339942&amp;mode=view" target="_blank" rel="noopener noreferrer">학교 수상 기록</a></span>',
         },
         {
           title: 'KIT Engineering Fair (2014): 은상',

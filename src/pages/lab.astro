@@ -2,6 +2,7 @@
 import Layout from '~/layouts/PageLayout.astro';
 import Hero from '~/components/widgets/Hero.astro';
 import LabYearGroups from '~/components/widgets/LabYearGroups.astro';
+import { canvasLinks, profileLinks, shaderLinks } from '~/data/profile-links';
 import type { Locale } from '~/i18n';
 
 export interface Props {
@@ -76,15 +77,15 @@ const labItems: LabItem[] = [
     category: 'AI-Assisted Toys',
     summary: 'A small web-based minigame collection made for casual random draws and lightweight group interactions.',
     tags: ['Web Game', 'Random Draw', 'AI-Assisted', 'Codex'],
-    links: [{ label: 'Open', href: 'https://metaintelligence.github.io/minigame' }],
+    links: [{ label: 'Open', href: profileLinks.minigame }],
   },
   {
-    title: 'ShaderToy Contributions',
+    title: 'GL Transitions / Shadertoy',
     period: '2023',
     category: 'Experiments',
     summary: 'Small shader sketches and transition-effect experiments published separately from my main resume work.',
     tags: ['GLSL', 'ShaderToy', 'Visual Effects'],
-    links: [{ label: 'ShaderToy', href: 'https://www.shadertoy.com/results?query=artrointel' }],
+    links: shaderLinks,
   },
   {
     title: 'CanvasOverGLView / CanvasOverGLES',
@@ -93,7 +94,7 @@ const labItems: LabItem[] = [
     summary:
       'An Android graphics library experiment for drawing Android Canvas content over GLES-based View and Surface targets.',
     tags: ['Android', 'OpenGL ES', 'Canvas'],
-    links: [{ label: 'GitHub', href: 'https://github.com/artrointel/CanvasOverGLES' }],
+    links: canvasLinks,
   },
   {
     title: 'Avengers Key',

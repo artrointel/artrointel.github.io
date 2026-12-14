@@ -2,6 +2,7 @@
 import Layout from '~/layouts/PageLayout.astro';
 import Hero from '~/components/widgets/Hero.astro';
 import LabYearGroups from '~/components/widgets/LabYearGroups.astro';
+import { canvasLinks, profileLinks, shaderLinks } from '~/data/profile-links';
 
 type LabCategory = 'AI 활용 프로젝트' | '기술 실험' | '사이드 프로젝트' | '초기 프로젝트';
 
@@ -67,15 +68,15 @@ const labItems: LabItem[] = [
     category: 'AI 활용 프로젝트',
     summary: '무작위 추첨과 그룹 활동을 지원하는 웹 기반 미니게임 컬렉션입니다.',
     tags: ['웹 게임', '무작위 추첨', 'AI 지원 개발', 'Codex'],
-    links: [{ label: '열기', href: 'https://metaintelligence.github.io/minigame' }],
+    links: [{ label: '열기', href: profileLinks.minigame }],
   },
   {
-    title: 'ShaderToy Contributions',
+    title: 'GL Transitions / Shadertoy',
     period: '2023',
     category: '기술 실험',
     summary: '셰이더 렌더링과 화면 전환 효과를 검증하기 위해 공개한 GLSL 기반 그래픽스 실험입니다.',
     tags: ['GLSL', 'ShaderToy', 'Visual Effects'],
-    links: [{ label: 'ShaderToy', href: 'https://www.shadertoy.com/results?query=artrointel' }],
+    links: shaderLinks,
   },
   {
     title: 'CanvasOverGLView / CanvasOverGLES',
@@ -83,7 +84,7 @@ const labItems: LabItem[] = [
     category: '기술 실험',
     summary: 'GLES 기반 View와 Surface 위에 Android Canvas 콘텐츠를 그리기 위한 그래픽스 라이브러리 실험입니다.',
     tags: ['Android', 'OpenGL ES', 'Canvas'],
-    links: [{ label: 'GitHub', href: 'https://github.com/artrointel/CanvasOverGLES' }],
+    links: canvasLinks,
   },
   {
     title: 'Avengers Key',

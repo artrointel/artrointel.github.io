@@ -1,5 +1,6 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
+import { profileLinks, wonderlandVideos } from '~/data/profile-links';
 import Hero from '~/components/widgets/Hero.astro';
 import Steps from '~/components/widgets/Steps.astro';
 import Features3 from '~/components/widgets/Features3.astro';
@@ -35,14 +36,6 @@ const vanillaVibesVideos = [
   { label: 'vv_scan_reveal_light.mp4', src: vvScanRevealLight },
   { label: 'vv_scan_reveal_dark.mp4', src: vvScanRevealDark },
 ];
-
-const wonderlandVideos = [
-  { label: 'https://www.youtube.com/shorts/_sbea9T3yzc', src: 'https://www.youtube.com/embed/_sbea9T3yzc' },
-  { label: 'https://www.youtube.com/shorts/ofM3ofy1fek', src: 'https://www.youtube.com/embed/ofM3ofy1fek' },
-  { label: 'https://www.youtube.com/shorts/mwvoi2LDb9I', src: 'https://www.youtube.com/embed/mwvoi2LDb9I' },
-  { label: 'https://www.youtube.com/shorts/yu2Zy00WKEA', src: 'https://www.youtube.com/embed/yu2Zy00WKEA' },
-  { label: 'https://www.youtube.com/shorts/H25LeNEQTl8', src: 'https://www.youtube.com/embed/H25LeNEQTl8' },
-];
 ---
 
 <Layout metadata={metadata} locale={locale}>
@@ -60,9 +53,7 @@ const wonderlandVideos = [
       <Fragment slot="title"> Resume </Fragment>
 
       <Fragment slot="subtitle">
-        Software Engineer with 10+ years of experience in <br
-          class="hidden md:inline"
-        />
+        Software Engineer with 10+ years of experience in <br class="hidden md:inline" />
         <span class="font-semibold">Android Graphics</span>, <span class="font-semibold">Platform Engineering</span>,
         and <span class="font-semibold">AI-enabled Product Development</span>.
       </Fragment>
@@ -115,7 +106,7 @@ const wonderlandVideos = [
 
           <div class="flex flex-col items-center gap-2">
             <a
-              href="https://metaintelligence.github.io/"
+              href={profileLinks.metaIntelligence}
               target="_blank"
               rel="noopener noreferrer"
               class="block"
@@ -143,7 +134,7 @@ const wonderlandVideos = [
             'Executive Director, Development / Core Developer <br /> <span class="font-normal">MetaIntelligence</span> <br /> <span class="text-sm font-normal">2025 - Jul 27, 2026</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
              <li>Led development and contributed hands-on as a core developer across the company's internal technical initiatives.</li>
-             <li>Delivered <a class="resume-link" href="https://metaintelligence.github.io/solutions/mvi" target="_blank" rel="noopener noreferrer">MVI (Meta Vision AI)</a>, a manufacturing defect detection product and public-facing company outcome; full-stack delivery using GAN and Stable Diffusion models, with shading-aware vision detection.</li>
+             <li>Delivered <a class="resume-link" href="${profileLinks.mvi}" target="_blank" rel="noopener noreferrer">MVI (Meta Vision AI)</a>, a manufacturing defect detection product and public-facing company outcome; full-stack delivery using GAN and Stable Diffusion models, with shading-aware vision detection.</li>
              <li>Delivered <a class="resume-link" href="https://namespring-web.vercel.app/" target="_blank" rel="noopener noreferrer">Namespring</a>, a public-facing naming recommendation service, building both backend and frontend in a React + Vite stack.</li>
            </ul>`,
           icon: 'tabler:briefcase',
@@ -152,7 +143,7 @@ const wonderlandVideos = [
           title:
             'Software Engineer (Wonderland & AI Effects) <br /> <span class="font-normal">Samsung Electronics</span> <br /> <span class="text-sm font-normal">2023 - 2025 (Primary role)</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
-             <li><button type="button" class="vv-link text-primary hover:underline font-semibold" data-modal-open="wonderland-modal" aria-haspopup="dialog" aria-controls="wonderland-modal">Wonderland</button>: Served as a core developer for the "Wallpaper Transition Effects" section of 'Wonderland' (Good Lock).</li>
+             <li><button type="button" class="vv-link text-primary hover:underline font-semibold" data-modal-open="wonderland-modal" aria-haspopup="dialog" aria-controls="wonderland-modal">Wonderland</button>: Served as a core developer for the "Wallpaper Transition Effects" section of 'Wonderland' (<a class="resume-link" href="${profileLinks.goodLock}" target="_blank" rel="noopener noreferrer">Good Lock</a>).</li>
              <li>Developed <button type="button" class="vv-link text-primary hover:underline font-semibold" data-modal-open="vanillavibes-modal" aria-haspopup="dialog" aria-controls="vanillavibes-modal">AI Effect</button> (project name: VanillaVibes), a shared rendering library for AI visual effects on Galaxy devices, shipped starting with One UI 7.0.</li>
              <li>Internal Graphic Libs: Optimized internal graphics library components, including Transparent Video Player and Skottie View, to improve rendering performance and runtime stability.</li>
            </ul>`,
@@ -172,9 +163,9 @@ const wonderlandVideos = [
           title:
             'Android Graphics Engineer <br /> <span class="font-normal">Samsung Electronics</span> <br /> <span class="text-sm font-normal">2019 - 2020</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
-             <li>Implemented Runtime Gradient Blur and multi-window blur effects; related patent family includes <a class="resume-link" href="https://patents.google.com/patent/US12511803B2/en" target="_blank" rel="noopener">US12511803B2</a> and <a class="resume-link" href="https://patents.google.com/patent/EP4167190B1/en" target="_blank" rel="noopener">EP4167190B1</a>.</li>
+             <li>Implemented Runtime Gradient Blur and <a class="resume-link" href="/en/android-blur-view-within-multi-windows/">multi-window blur</a> effects; related patent family includes <a class="resume-link" href="https://patents.google.com/patent/US12511803B2/en" target="_blank" rel="noopener">US12511803B2</a> and <a class="resume-link" href="https://patents.google.com/patent/EP4167190B1/en" target="_blank" rel="noopener">EP4167190B1</a>.</li>
              <li>Proved window-independent Android view blur via PoC and report; the methodology was later adopted in Samsung phones by the owning team.</li>
-             <li>Implemented <a class="resume-link" href="https://youtu.be/ZGL_8u3thSU?t=14" target="_blank" rel="noopener">Weather-Raindrop</a> rendering for a Samsung in-house watch face, based on reverse-engineering the open-source <a class="resume-link" href="https://tympanus.net/Development/RainEffect/" target="_blank" rel="noopener">RainEffect</a>.</li>
+             <li>Implemented <a class="resume-link" href="${profileLinks.weatherRaindrop}" target="_blank" rel="noopener">Weather-Raindrop</a> rendering for a Samsung in-house watch face, based on reverse-engineering the open-source <a class="resume-link" href="${profileLinks.rainEffect}" target="_blank" rel="noopener">RainEffect</a>.</li>
            </ul>`,
           icon: 'tabler:brand-android',
         },
@@ -214,8 +205,8 @@ const wonderlandVideos = [
           description: `<ul class="list-disc pl-5 space-y-1">
              <li>Regular member, 24-1st.</li>
              <li>Education Team Leader (2014 - 2015).</li>
-             <li>Seminar: Vector, Matrix and Quaternion for 3D Programming - <button type="button" class="vv-link text-primary hover:underline font-semibold" data-modal-open="seminar-3d-math-modal" aria-haspopup="dialog" aria-controls="seminar-3d-math-modal">Preview</button>.</li>
-             <li>Seminar: OpenMP and MPI for Beginners - <button type="button" class="vv-link text-primary hover:underline font-semibold" data-modal-open="seminar-openmp-modal" aria-haspopup="dialog" aria-controls="seminar-openmp-modal">Preview</button>.</li>
+             <li>Seminar: <a class="resume-link" href="${profileLinks.mathSlides}" target="_blank" rel="noopener noreferrer">Vector, Matrix and Quaternion for 3D Programming</a> - <button type="button" class="vv-link text-primary hover:underline font-semibold" data-modal-open="seminar-3d-math-modal" aria-haspopup="dialog" aria-controls="seminar-3d-math-modal">Preview</button>.</li>
+             <li>Seminar: <a class="resume-link" href="${profileLinks.openMpSlides}" target="_blank" rel="noopener noreferrer">OpenMP and MPI for Beginners</a> - <button type="button" class="vv-link text-primary hover:underline font-semibold" data-modal-open="seminar-openmp-modal" aria-haspopup="dialog" aria-controls="seminar-openmp-modal">Preview</button>.</li>
              <li><button type="button" class="vv-link text-primary hover:underline font-semibold" data-modal-open="crossbridge-modal" aria-haspopup="dialog" aria-controls="crossbridge-modal">Cross the Bridge</button>: 3D game engine + bridge simulation; project lead and physics engine (RPEngine) developer.</li>
              <li><button type="button" class="vv-link text-primary hover:underline font-semibold" data-modal-open="smartvoice-modal" aria-haspopup="dialog" aria-controls="smartvoice-modal">SmartVoice</button>: Voice-based Android system service using third-party collective intelligence, with related AOSP platform changes.</li>
            </ul>`,
@@ -292,12 +283,12 @@ const wonderlandVideos = [
       items={[
         {
           title: 'Journal Publication (2016)',
-          description:
-            'Seongsoo Choi, <strong>Woohyun Kim</strong>, and Jongho Kim, "Compression of Hamiltonian matrix: Application to spin-1/2 Heisenberg square lattice," AIP Advances (2016). <span class="reference-links"><a class="reference-link" href="https://doi.org/10.1063/1.4963834" target="_blank" rel="noopener noreferrer">DOI</a><a class="reference-link" href="https://koasas.kaist.ac.kr/bitstream/10203/214294/1/97765.pdf" target="_blank" rel="noopener noreferrer">PDF (KAIST)</a></span>',
+          description: `Seongsoo Choi, <strong>Woohyun Kim</strong>, and Jongho Kim, "Compression of Hamiltonian matrix: Application to spin-1/2 Heisenberg square lattice," AIP Advances (2016). <span class="reference-links"><a class="reference-link" href="https://doi.org/10.1063/1.4963834" target="_blank" rel="noopener noreferrer">DOI</a><a class="reference-link" href="${profileLinks.paperPdf}" target="_blank" rel="noopener noreferrer">PDF (Semantic Scholar)</a></span>`,
         },
         {
           title: 'K-Hackathon 3 (2015): Top Prize (Minister of Science, ICT and Future Planning Award)',
-          description: 'Received the top prize for "Team Globell" (Web-based global free internet phone service).<span class="reference-links"><a class="reference-link" href="https://eng.kumoh.ac.kr/cs/sub0604.do?article.offset=120&amp;articleLimit=10&amp;articleNo=339942&amp;mode=view" target="_blank" rel="noopener noreferrer">University award record</a></span>',
+          description:
+            'Received the top prize for "Team Globell" (Web-based global free internet phone service).<span class="reference-links"><a class="reference-link" href="https://eng.kumoh.ac.kr/cs/sub0604.do?article.offset=120&amp;articleLimit=10&amp;articleNo=339942&amp;mode=view" target="_blank" rel="noopener noreferrer">University award record</a></span>',
         },
         {
           title: 'KIT Engineering Fair (2014): Silver Award',
@@ -416,7 +407,7 @@ const wonderlandVideos = [
               <ul class="space-y-2">
                 {
                   wonderlandVideos.map((video, index) => (
-                    <li>
+                    <li class="flex items-center gap-2">
                       <button
                         type="button"
                         class={`media-item w-full text-left rounded-md px-3 py-2 text-sm border border-black/10 dark:border-white/10 break-all ${
@@ -424,11 +415,30 @@ const wonderlandVideos = [
                         }`}
                         data-ww-src={video.src}
                       >
-                        {video.label}
+                        Clip {index + 1}
                       </button>
+                      <a
+                        class="shrink-0 text-sm"
+                        href={video.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Watch Wonderland clip ${index + 1} on YouTube`}
+                      >
+                        YouTube ↗
+                      </a>
                     </li>
                   ))
                 }
+                <li>
+                  <a
+                    class="media-item block rounded-md border border-black/10 px-3 py-2 text-sm dark:border-white/10"
+                    href={profileLinks.wonderlandExternal}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Clip {wonderlandVideos.length + 1} · Watch on YouTube ↗
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
@@ -489,8 +499,11 @@ const wonderlandVideos = [
                 class="media-item w-full text-left rounded-md px-3 py-2 text-sm border border-black/10 dark:border-white/10 inline-block"
                 data-cb-show="video"
               >
-                YouTube
+                Video preview
               </button>
+              <a class="block text-sm" href={profileLinks.crossBridge} target="_blank" rel="noopener noreferrer">
+                Open on YouTube ↗
+              </a>
               <button
                 type="button"
                 class="media-item w-full text-left rounded-md px-3 py-2 text-sm border border-black/10 dark:border-white/10 inline-block"
@@ -566,8 +579,11 @@ const wonderlandVideos = [
                 class="media-item w-full text-left rounded-md px-3 py-2 text-sm border border-black/10 dark:border-white/10 inline-block"
                 data-sv-show="video"
               >
-                YouTube
+                Video preview
               </button>
+              <a class="block text-sm" href={profileLinks.smartVoice} target="_blank" rel="noopener noreferrer">
+                Open on YouTube ↗
+              </a>
               <button
                 type="button"
                 class="media-item w-full text-left rounded-md px-3 py-2 text-sm border border-black/10 dark:border-white/10 inline-block"
@@ -642,8 +658,11 @@ const wonderlandVideos = [
                 class="media-item w-full text-left rounded-md px-3 py-2 text-sm border border-black/10 dark:border-white/10 inline-block"
                 data-ff-show="video"
               >
-                YouTube
+                Video preview
               </button>
+              <a class="block text-sm" href={profileLinks.friendlyFarm} target="_blank" rel="noopener noreferrer">
+                Open on YouTube ↗
+              </a>
               <button
                 type="button"
                 class="media-item w-full text-left rounded-md px-3 py-2 text-sm border border-black/10 dark:border-white/10 inline-block"
@@ -749,7 +768,7 @@ const wonderlandVideos = [
               <div class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Resources</div>
               <a
                 class="media-item w-full text-left rounded-md px-3 py-2 text-sm border border-black/10 dark:border-white/10 inline-block"
-                href="https://www.slideshare.net/WoohyunKim16/3d-85975448"
+                href={profileLinks.mathSlides}
                 target="_blank"
                 rel="noopener"
               >
@@ -808,7 +827,7 @@ const wonderlandVideos = [
               <div class="text-xs uppercase tracking-wide text-gray-500 dark:text-slate-400">Resources</div>
               <a
                 class="media-item w-full text-left rounded-md px-3 py-2 text-sm border border-black/10 dark:border-white/10 inline-block"
-                href="https://www.slideshare.net/WoohyunKim16/openmp-for-beginners"
+                href={profileLinks.openMpSlides}
                 target="_blank"
                 rel="noopener"
               >
