@@ -1,0 +1,181 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Locale } from '~/i18n';
+import { pageTitles } from '~/navigation';
+import Hero from './Hero.astro';
+
+interface Props {
+  locale?: Locale;
+  items: Array<{
+    title: string;
+    icon: string;
+    category: string;
+    period: string;
+    summary: string;
+    tags: readonly string[];
+    links: Array<{ label: string; href: string }>;
+  }>;
+}
+
+const { items, locale = 'en' } = Astro.props;
+const ko = locale === 'ko';
+const projects = [...items].sort((a, b) => Number(b.period) - Number(a.period));
+const years = [...new Set(projects.map((project) => project.period))];
+---
+
+<div class="lab-content">
+  <Hero
+    tagline="Projects"
+    title={pageTitles.lab}
+    classes={{ container: 'pt-8 pb-6 md:pt-12 md:pb-9', copy: 'pb-0 md:pb-0', title: 'mb-0' }}
+  />
+
+  <section
+    class="mx-auto max-w-6xl scroll-mt-[4.5rem] px-4 pb-16 sm:px-6 md:pb-24"
+    aria-label={ko ? '프로젝트' : 'Projects'}
+    data-lab
+  >
+    <div class="sticky top-[4.5rem] z-20 bg-page" data-controls hidden>
+      <div
+        class="mb-6 flex items-center justify-between gap-2 border-b border-slate-200 py-3 sm:mb-8 dark:border-slate-700"
+      >
+        <p role="status" aria-atomic="true" class="text-sm font-medium text-slate-600 sm:text-base dark:text-slate-300">
+          <span class="sr-only" data-year-label></span>
+          <strong class="font-bold tabular-nums text-slate-900 dark:text-white" data-count>{projects.length}</strong
+          ><span data-unit>{ko ? '개 프로젝트' : ' projects'}</span>
+        </p>
+        <div class="relative">
+          <Icon
+            name="tabler:calendar"
+            class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-primary dark:text-blue-300"
+          />
+          <select
+            aria-label={ko ? '개발 연도' : 'Development year'}
+            aria-controls="lab-projects"
+            class="h-10 w-36 cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white pl-8 pr-7 text-center text-sm font-semibold tabular-nums shadow-sm dark:border-slate-700 dark:bg-slate-900"
+          >
+            <option value="">{ko ? '전체 연도' : 'All years'}</option>
+            {years.map((year) => <option value={year}>{ko ? `${year}년` : year}</option>)}
+          </select>
+          <Icon
+            name="tabler:chevron-down"
+            class="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2 text-slate-500 dark:text-slate-300"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div id="lab-projects" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        projects.map((project) => (
+          <article
+            data-year={project.period}
+            class="lab-card relative flex min-w-0 flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-blue-300 focus-within:border-blue-400 sm:p-6 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-blue-500"
+          >
+            <div class="flex items-center gap-3">
+              <div class="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-primary dark:bg-blue-400/10 dark:text-blue-300">
+                <Icon name={project.icon} class="size-6" />
+              </div>
+              <div class="min-w-0">
+                <h2 class="text-xl font-bold leading-tight text-slate-900 [overflow-wrap:anywhere] dark:text-white">
+                  {project.title}
+                </h2>
+                <p class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <time datetime={project.period}>{project.period}</time> · {project.category}
+                </p>
+              </div>
+            </div>
+            <p class="text-pretty text-sm leading-6 text-slate-600 dark:text-slate-300">{project.summary}</p>
+            <ul lang="en" class="mt-auto flex flex-wrap gap-1.5">
+              {project.tags.map((tag) => (
+                <li class="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+            <div class="flex flex-wrap gap-x-4 gap-y-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+              {project.links.map((link) => (
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${link.label} · ${project.title}`}
+                  class:list={[
+                    'inline-flex min-h-7 scroll-mt-40 items-center gap-1 rounded-sm text-sm font-semibold text-secondary hover:underline focus-visible:outline-offset-4 dark:text-blue-300',
+                    { 'after:absolute after:inset-0 after:rounded-2xl': project.links.length === 1 },
+                  ]}
+                >
+                  {link.label}
+                  <Icon name="tabler:arrow-up-right" class="size-4" />
+                </a>
+              ))}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</div>
+
+<style>
+  .lab-card[hidden] {
+    display: none;
+  }
+  select:hover {
+    @apply bg-blue-50 text-secondary dark:bg-slate-800 dark:text-blue-200;
+  }
+  select:focus-visible {
+    @apply outline outline-2 -outline-offset-2 outline-primary dark:outline-blue-300;
+  }
+  option {
+    @apply bg-white text-slate-900 dark:bg-slate-900 dark:text-white;
+  }
+</style>
+
+<script>
+  function initLab() {
+    const lab = document.querySelector<HTMLElement>('[data-lab]');
+    if (!lab) return;
+    const controls = lab.querySelector<HTMLElement>('[data-controls]')!;
+    if (!controls.hidden) return;
+
+    const picker = controls.querySelector('select')!;
+    const cards = lab.querySelectorAll<HTMLElement>('.lab-card');
+    const localeLinks = document.querySelectorAll<HTMLAnchorElement>('#header a[hreflang]');
+    const ko = document.documentElement.lang === 'ko';
+
+    const showYear = (scroll = true) => {
+      if (scroll && lab.getBoundingClientRect().top < controls.getBoundingClientRect().top) {
+        lab.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+      const year = picker.value;
+      let count = 0;
+      for (const card of cards) {
+        card.hidden = Boolean(year && card.dataset.year !== year);
+        if (!card.hidden) count++;
+      }
+      controls.querySelector('[data-year-label]')!.textContent = picker.selectedOptions[0].text + ' · ';
+      controls.querySelector('[data-count]')!.textContent = String(count);
+      if (!ko) controls.querySelector('[data-unit]')!.textContent = count === 1 ? ' project' : ' projects';
+
+      // Preserve the selected year on reload and language switches.
+      const withYear = (href: string) => {
+        const url = new URL(href);
+        if (year) url.searchParams.set('year', year);
+        else url.searchParams.delete('year');
+        return url.pathname + url.search + url.hash;
+      };
+      const path = withYear(location.href);
+      if (path !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', path);
+      localeLinks.forEach((link) => (link.href = withYear(link.href)));
+    };
+
+    picker.onchange = () => showYear();
+    picker.value = new URLSearchParams(location.search).get('year') ?? '';
+    if (picker.selectedIndex < 0) picker.selectedIndex = 0;
+    controls.hidden = false;
+    showYear(false);
+  }
+
+  document.addEventListener('astro:page-load', initLab);
+</script>

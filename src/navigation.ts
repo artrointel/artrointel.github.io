@@ -1,18 +1,23 @@
 import type { Locale } from './i18n';
+import { profileLinks } from './data/profile-links';
+
+export const pageTitles = {
+  resume: 'Resume',
+  lab: 'Lab',
+  blog: 'Blog',
+} as const;
 
 const labels = {
   en: {
-    about: 'About',
-    resume: 'Resume',
-    lab: 'Lab',
-    blog: 'Blog',
+    home: 'Home',
+    ...pageTitles,
     sitemap: 'Sitemap',
     connect: 'Connect',
     email: 'Email',
     rights: 'All rights reserved.',
   },
   ko: {
-    about: '소개',
+    home: '홈',
     resume: '이력서',
     lab: '프로젝트',
     blog: '블로그',
@@ -26,24 +31,10 @@ const labels = {
 const localPath = (locale: Locale, path = '') => `/${locale}${path}`;
 
 export const getHeaderData = (locale: Locale = 'en') => ({
-  links: [
-    {
-      text: labels[locale].about,
-      href: localPath(locale, '/about'),
-    },
-    {
-      text: labels[locale].resume,
-      href: localPath(locale, '/resume'),
-    },
-    {
-      text: labels[locale].lab,
-      href: localPath(locale, '/lab'),
-    },
-    {
-      text: labels[locale].blog,
-      href: localPath(locale, '/blog'),
-    },
-  ],
+  links: Object.entries(pageTitles).map(([slug, text]) => ({
+    text,
+    href: localPath(locale, `/${slug}`),
+  })),
   actions: [], // Removed Download CV button
 });
 
@@ -52,7 +43,7 @@ export const getFooterData = (locale: Locale = 'en') => ({
     {
       title: labels[locale].sitemap,
       links: [
-        { text: labels[locale].about, href: localPath(locale, '/about') },
+        { text: labels[locale].home, href: localPath(locale) },
         { text: labels[locale].resume, href: localPath(locale, '/resume') },
         { text: labels[locale].lab, href: localPath(locale, '/lab') },
         { text: labels[locale].blog, href: localPath(locale, '/blog') },
@@ -61,18 +52,18 @@ export const getFooterData = (locale: Locale = 'en') => ({
     {
       title: labels[locale].connect,
       links: [
-        { text: 'GitHub', href: 'https://github.com/artrointel' },
-        { text: labels[locale].email, href: 'mailto:artrointel@gmail.com' },
+        { text: 'GitHub', href: profileLinks.github },
+        { text: labels[locale].email, href: `mailto:${profileLinks.email}` },
       ],
     },
   ],
   secondaryLinks: [],
   socialLinks: [
-    { ariaLabel: 'Github', icon: 'tabler:brand-github', href: 'https://github.com/artrointel' },
-    { ariaLabel: 'Email', icon: 'tabler:mail', href: 'mailto:artrointel@gmail.com' },
+    { ariaLabel: 'Github', icon: 'tabler:brand-github', href: profileLinks.github },
+    { ariaLabel: 'Email', icon: 'tabler:mail', href: `mailto:${profileLinks.email}` },
   ],
   footNote: `
-    <a class="text-blue-600 underline dark:text-muted" href="https://github.com/artrointel">Artrointel</a>. ${labels[locale].rights}
+    <a class="text-blue-600 underline dark:text-muted" href="${profileLinks.github}">Artrointel</a>. ${labels[locale].rights}
   `,
 });
 

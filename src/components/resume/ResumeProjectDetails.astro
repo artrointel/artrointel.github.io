@@ -25,8 +25,7 @@ const projects: Project[] = [
   {
     id: 'wonderland-modal',
     title: 'Wonderland',
-    description:
-      'Wallpaper Transition Effects 적용 사례입니다. 더 많은 영상은 YouTube에서 Samsung Galaxy Wonderland로 확인할 수 있습니다.',
+    description: 'Galaxy Wonderland의 Wallpaper Transition Effects 적용 사례',
     resources: [
       ...wonderlandVideos.map((video, index) => ({
         ...video,
@@ -43,7 +42,7 @@ const projects: Project[] = [
   {
     id: 'vanillavibes-modal',
     title: 'AI Effect (VanillaVibes)',
-    description: 'Galaxy AI 기능에 적용되는 RenderEffect 기반 비주얼 이펙트 렌더링 사례입니다.',
+    description: '사내 공용 View Library를 활용한 Galaxy AI 시각 효과 적용 사례',
     resources: [
       { label: 'Breath Focusing · Light', kind: 'video', src: vvBreathFocusingLight },
       { label: 'Breath Focusing · Dark', kind: 'video', src: vvBreathFocusingDark },
@@ -53,36 +52,36 @@ const projects: Project[] = [
   },
   {
     id: 'seminar-3d-math-modal',
-    title: '3D 프로그래밍을 위한 벡터·행렬·쿼터니언',
-    description: '삼성소프트웨어멤버십에서 진행한 세미나 자료입니다.',
+    title: '3D Programming을 위한 Vector·Matrix·Quaternion',
+    description: 'Samsung Software Membership 발표 자료',
     resources: [
       {
-        label: '슬라이드 미리보기',
+        label: '발표 자료 미리보기',
         kind: 'iframe',
         src: 'https://www.slideshare.net/slideshow/embed_code/key/j8r1JUnNZet8E0',
       },
       { label: 'SlideShare에서 보기', kind: 'link', src: profileLinks.mathSlides },
-      { label: 'SlideShare 프로필', kind: 'link', src: 'https://www.slideshare.net/WoohyunKim16' },
+      { label: 'SlideShare Profile', kind: 'link', src: 'https://www.slideshare.net/WoohyunKim16' },
     ],
   },
   {
     id: 'seminar-openmp-modal',
     title: 'OpenMP·MPI 입문',
-    description: '삼성소프트웨어멤버십에서 진행한 세미나 자료입니다.',
+    description: 'Samsung Software Membership 발표 자료',
     resources: [
       {
-        label: '슬라이드 미리보기',
+        label: '발표 자료 미리보기',
         kind: 'iframe',
         src: 'https://www.slideshare.net/slideshow/embed_code/key/b8E8s3PsQjwKqr',
       },
       { label: 'SlideShare에서 보기', kind: 'link', src: profileLinks.openMpSlides },
-      { label: 'SlideShare 프로필', kind: 'link', src: 'https://www.slideshare.net/WoohyunKim16' },
+      { label: 'SlideShare Profile', kind: 'link', src: 'https://www.slideshare.net/WoohyunKim16' },
     ],
   },
   {
     id: 'crossbridge-modal',
     title: 'Cross the Bridge',
-    description: '3D 게임 엔진과 교량 시뮬레이션 프로젝트입니다.',
+    description: 'C++ 기반 Rigid Body Physics Engine(RPEngine)을 활용한 교량 Simulation',
     resources: [
       {
         label: '영상',
@@ -90,14 +89,14 @@ const projects: Project[] = [
         src: 'https://www.youtube.com/embed/j9WeBjJaUlE?list=PLFvdltGhnoAOEi8856S_SpO5De_5REK_o',
         href: profileLinks.crossBridge,
       },
-      { label: '프로젝트 이미지', kind: 'image', src: `${baseUrl}assets/projects/cross-the-bridge/bridge.jpg` },
+      { label: '실행 화면', kind: 'image', src: `${baseUrl}assets/projects/cross-the-bridge/bridge.jpg` },
       { label: 'RPEngine 저장소', kind: 'link', src: 'https://github.com/artrointel/RPEngine' },
     ],
   },
   {
     id: 'smartvoice-modal',
     title: 'SmartVoice',
-    description: '음성 기반 Android 시스템 서비스와 AOSP 플랫폼 변경 프로젝트입니다.',
+    description: '음성 기반 Android System Service 개발 및 AOSP 수정',
     resources: [
       {
         label: '영상',
@@ -105,13 +104,13 @@ const projects: Project[] = [
         src: 'https://www.youtube.com/embed/videoseries?list=PLFvdltGhnoANUmPkSl9IVSECUSKcswDoK',
         href: profileLinks.smartVoice,
       },
-      { label: '프로젝트 이미지', kind: 'image', src: `${baseUrl}assets/projects/smart-voice/settings.jpg` },
+      { label: '실행 화면', kind: 'image', src: `${baseUrl}assets/projects/smart-voice/settings.jpg` },
     ],
   },
   {
     id: 'friendly-farm-modal',
     title: 'Friendly Farm',
-    description: '농장 시뮬레이션과 디펜스 게임플레이를 결합한 소셜 네트워크 게임입니다.',
+    description: '졸업 과제 · 농장 경영과 방어를 결합한 Social Network Game',
     resources: [
       {
         label: '영상',
@@ -119,17 +118,15 @@ const projects: Project[] = [
         src: 'https://www.youtube.com/embed/8CI9qfpottU?list=PLFvdltGhnoAPDOS2YjjSNd1FlrL-JpJZt',
         href: profileLinks.friendlyFarm,
       },
-      { label: '농장 시뮬레이션', kind: 'image', src: `${baseUrl}assets/projects/friendly-farm/farming.jpg` },
-      { label: '디펜스 게임플레이', kind: 'image', src: `${baseUrl}assets/projects/friendly-farm/defense.jpg` },
+      { label: '농장 경영', kind: 'image', src: `${baseUrl}assets/projects/friendly-farm/farming.jpg` },
+      { label: '방어 전투', kind: 'image', src: `${baseUrl}assets/projects/friendly-farm/defense.jpg` },
     ],
   },
   {
     id: 'family-story-modal',
     title: 'Family Story',
-    description: '가족 중심 SNS로 개발한 Android 하이브리드 웹 앱입니다.',
-    resources: [
-      { label: '프로젝트 이미지', kind: 'image', src: `${baseUrl}assets/projects/family-story/family-story.jpg` },
-    ],
+    description: 'Super App Korea 2013 공개 Hackathon 참가작 · 가족용 SNS(Android Hybrid Web App)',
+    resources: [{ label: '실행 화면', kind: 'image', src: `${baseUrl}assets/projects/family-story/family-story.jpg` }],
   },
 ];
 ---

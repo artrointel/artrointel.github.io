@@ -36,9 +36,11 @@ const metadataWithLocale = {
   openGraph: { ...metadata.openGraph, locale: language },
 };
 const pathWithoutLocale = Astro.url.pathname.replace(/^\/(en|ko)(?=\/|$)/, '') || '/';
-const hasCoreAlternates = Boolean(locale) && ['/', '/about', '/resume', '/lab', '/blog'].includes(pathWithoutLocale);
-const englishAlternate = alternatePaths.en ?? (hasCoreAlternates ? getLocalizedPath(Astro.url.pathname, 'en') : undefined);
-const koreanAlternate = alternatePaths.ko ?? (hasCoreAlternates ? getLocalizedPath(Astro.url.pathname, 'ko') : undefined);
+const hasCoreAlternates = Boolean(locale) && ['/', '/resume', '/lab', '/blog'].includes(pathWithoutLocale);
+const englishAlternate =
+  alternatePaths.en ?? (hasCoreAlternates ? getLocalizedPath(Astro.url.pathname, 'en') : undefined);
+const koreanAlternate =
+  alternatePaths.ko ?? (hasCoreAlternates ? getLocalizedPath(Astro.url.pathname, 'ko') : undefined);
 ---
 
 <!doctype html>

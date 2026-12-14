@@ -1,7 +1,7 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
 
-import Hero from '~/components/widgets/Hero.astro';
+import HomeHero from '~/components/widgets/HomeHero.astro';
 import Features from '~/components/widgets/Features.astro';
 import Content from '~/components/widgets/Content.astro';
 import BlogLatestPosts from '~/components/widgets/BlogLatestPosts.astro';
@@ -15,6 +15,7 @@ const { locale } = Astro.props;
 
 const metadata = {
   title: 'Woohyun Kim | Software Engineer',
+  description: 'Woohyun Kim, software engineer specializing in Graphics, Android Framework, and AI.',
   ignoreTitleTemplate: true,
 };
 ---
@@ -22,22 +23,7 @@ const metadata = {
 <Layout metadata={metadata} locale={locale}>
   <!-- Hero Widget ******************* -->
 
-  <Hero>
-    <Fragment slot="title">
-      <span class="text-gray-900 dark:text-gray-200">Woohyun Kim</span>
-      <br />
-      <span class="text-2xl font-light tracking-wide text-gray-600 dark:text-gray-400"> Software Engineer </span>
-    </Fragment>
-
-    <Fragment slot="subtitle">
-      <span class="hidden sm:inline">
-        Software engineer with 10+ years of experience across
-        <b>Android Graphics</b>, <b>Platform Engineering</b>, and <b>AI-enabled Product Development</b>.
-        <br />
-        Building production systems that connect mathematical foundations with practical software.
-      </span>
-    </Fragment>
-  </Hero>
+  <HomeHero locale={locale ?? 'en'} />
 
   <!-- Features Widget (Skills) *************** -->
 
@@ -45,42 +31,37 @@ const metadata = {
     id="competencies"
     tagline="Core Competencies"
     title="Technical Expertise"
-    subtitle="Combining mathematical precision with creative engineering to build next-generation systems."
     items={[
       {
         title: '3D Graphics & Rendering',
-        description:
-          'Extensive experience with OpenGL ES, GLSL, and rendering pipelines, from low-level optimizations to high-level creative tools.',
+        description: 'Real-time 3D rendering pipeline design and shader development with OpenGL ES and GLSL',
         icon: 'tabler:cube',
       },
       {
-        title: 'Practical AI & Product R&D',
+        title: 'Applied AI & Product R&D',
         description:
-          'Applied AI and computer vision to product development, including manufacturing defect detection and AI-assisted services.',
+          'Product design, model evaluation, and service development using computer vision and generative AI',
         icon: 'tabler:brain',
       },
       {
         title: 'System Architecture',
-        description:
-          'Designing robust, scalable end-to-end systems with a macro-level perspective on performance and stability.',
+        description: 'Scalable system design, performance trade-offs, and interfaces between modules',
         icon: 'tabler:sitemap',
       },
       {
-        title: 'Mathematical R&D',
-        description:
-          'Leveraging a strong background in Applied Mathematics to solve complex algorithmic challenges in graphics and AI.',
+        title: 'Applied Mathematics',
+        description: 'A mathematical approach to problem solving grounded in applied mathematics.',
         icon: 'tabler:math-function',
       },
       {
         title: 'Performance Engineering',
         description:
-          'Deep expertise in GPU profiling, memory management, and system optimization using industry-standard tools.',
+          'CPU and GPU profiling, bottleneck analysis, and optimization of memory use and rendering performance',
         icon: 'tabler:activity',
       },
       {
         title: 'Platform Engineering',
-        description:
-          'Experience building creative platforms and SDKs such as Watch Face Studio, Wonderland, and production visual effect libraries.',
+        description: 'Android framework extensions and the design of shared libraries, SDKs, and developer tools',
         icon: 'tabler:tools',
       },
     ]}
@@ -89,6 +70,8 @@ const metadata = {
   <!-- Content Widget (Philosophy) **************** -->
 
   <Content
+    id="philosophy"
+    stackOnTablet
     isReversed
     tagline="Philosophy"
     title="Engineering Philosophy"
@@ -106,7 +89,7 @@ const metadata = {
       {
         title: 'Innovation through Basics',
         description:
-          'My approach is rooted in fundamental principles: mathematics and computer science theory, which serve as the bedrock for practical solutions in AI and graphics.',
+          'I draw on the principles of mathematics and computer science to develop practical solutions in AI and graphics.',
       },
     ]}
     image={{
@@ -116,9 +99,9 @@ const metadata = {
   >
     <Fragment slot="content">
       <h3 class="text-2xl font-bold tracking-tight dark:text-white sm:text-3xl mb-2">
-        From Mathematics to Production Systems
+        From Fundamentals to Production Systems
       </h3>
-      Turning fundamentals into useful, shipped software.
+      I build production software on a foundation of mathematics and computer science.
     </Fragment>
 
     <Fragment slot="bg">
@@ -128,10 +111,5 @@ const metadata = {
 
   <!-- BlogLatestPosts Widget ******* -->
 
-  <BlogLatestPosts
-    title="Latest Insights"
-    information={`Sharing thoughts on technology, architecture, and the future of AI.`}
-    linkUrl={locale ? `/${locale}/blog` : '/blog'}
-    locale={locale}
-  />
+  <BlogLatestPosts title="Latest Insights" linkUrl={locale ? `/${locale}/blog` : '/blog'} locale={locale} />
 </Layout>

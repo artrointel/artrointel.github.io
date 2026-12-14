@@ -1,7 +1,7 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
-import Hero from '~/components/widgets/Hero.astro';
-import LabYearGroups from '~/components/widgets/LabYearGroups.astro';
+import LabProjects from '~/components/widgets/LabProjects.astro';
+import { labTags } from '~/data/lab-tags';
 import { canvasLinks, profileLinks, shaderLinks } from '~/data/profile-links';
 import type { Locale } from '~/i18n';
 
@@ -11,197 +11,145 @@ export interface Props {
 
 const { locale } = Astro.props;
 
-type LabCategory = 'AI-Assisted Toys' | 'Experiments' | 'Side Projects' | 'Early Works';
-
-interface LabItem {
-  title: string;
-  period: string;
-  category: LabCategory;
-  summary: string;
-  tags: string[];
-  links?: Array<{
-    label: string;
-    href: string;
-  }>;
-}
-
 const metadata = {
   title: 'Lab - Woohyun Kim',
 };
 
-const labItems: LabItem[] = [
+const labItems = [
   {
     title: 'R.E.P.O. Mods',
+    icon: 'tabler:puzzle',
     period: '2026',
     category: 'AI-Assisted Toys',
     summary: 'Gameplay mods for R.E.P.O., published on Thunderstore.',
-    tags: ['R.E.P.O.', 'Game Mods', 'AI-Assisted'],
+    tags: labTags.repoMods,
     links: [{ label: 'Open', href: 'https://thunderstore.io/c/repo/?search=artrointel' }],
   },
   {
     title: 'KNTI',
+    icon: 'tabler:writing',
     period: '2026',
     category: 'AI-Assisted Toys',
     summary:
       'A playful Korean name-type indicator that analyzes Hanja or Hangul stroke counts using the traditional 81-grid naming system.',
-    tags: ['Name Analysis', 'Korean', '81-Grid Numerology', 'Web App', 'AI-Assisted'],
+    tags: labTags.knti,
     links: [{ label: 'Open', href: 'https://artrointel.github.io/knti/' }],
   },
   {
     title: 'Rusher',
+    icon: 'tabler:wave-sine',
     period: '2026',
     category: 'AI-Assisted Toys',
     summary: 'A playful rhythm game that turns an uploaded music file into a playable rhythm-game session.',
-    tags: ['Rhythm Game', 'Music Upload', 'Web Audio', 'AI-Assisted', 'Codex'],
+    tags: labTags.rusher,
     links: [{ label: 'Open', href: 'https://artrointel.github.io/rusher' }],
   },
   {
     title: 'Dia2Dic',
+    icon: 'tabler:book-2',
     period: '2026',
     category: 'AI-Assisted Toys',
     summary: 'A Diablo II encyclopedia page for looking up item information through a lightweight search interface.',
-    tags: ['Game Utility', 'Search', 'AI-Assisted', 'Codex'],
+    tags: labTags.dia2dic,
     links: [{ label: 'Open', href: 'https://artrointel.github.io/dia2dic' }],
   },
   {
     title: 'Aion2Boss',
+    icon: 'tabler:clock-bolt',
     period: '2025',
     category: 'AI-Assisted Toys',
     summary: 'A field boss spawn management page for Aion 2, made as a practical game-side companion tool.',
-    tags: ['Game Utility', 'Scheduler', 'AI-Assisted', 'Codex'],
+    tags: labTags.aion2Boss,
     links: [{ label: 'Open', href: 'https://artrointel.github.io/aion2boss' }],
   },
   {
     title: 'Minigame',
+    icon: 'tabler:dice-5',
     period: '2025',
     category: 'AI-Assisted Toys',
     summary: 'A small web-based minigame collection made for casual random draws and lightweight group interactions.',
-    tags: ['Web Game', 'Random Draw', 'AI-Assisted', 'Codex'],
+    tags: labTags.minigame,
     links: [{ label: 'Open', href: profileLinks.minigame }],
   },
   {
     title: 'GL Transitions / Shadertoy',
+    icon: 'tabler:layers-intersect',
     period: '2023',
     category: 'Experiments',
-    summary: 'Small shader sketches and transition-effect experiments published separately from my main resume work.',
-    tags: ['GLSL', 'ShaderToy', 'Visual Effects'],
+    summary:
+      'I contributed EdgeTransition, a Wonderland shader that highlights the edges of two images during a transition, to gl-transitions. I also published shader experiments on Shadertoy.',
+    tags: labTags.glTransitions,
     links: shaderLinks,
   },
   {
     title: 'CanvasOverGLView / CanvasOverGLES',
+    icon: 'tabler:vector',
     period: '2022',
     category: 'Experiments',
     summary:
-      'An Android graphics library experiment for drawing Android Canvas content over GLES-based View and Surface targets.',
-    tags: ['Android', 'OpenGL ES', 'Canvas'],
+      'I explored how to render Android Canvas frames in a watch face by updating an external texture on the GL thread, avoiding a copy through the CPU.',
+    tags: labTags.canvasOverGLView,
     links: canvasLinks,
   },
   {
+    title: 'ESRenderEngine',
+    icon: 'tabler:cube-3d-sphere',
+    period: '2017',
+    category: 'Experiments',
+    summary: 'I built a collection of Android rendering examples to explore the OpenGL ES pipeline.',
+    tags: labTags.esRenderEngine,
+    links: [{ label: 'GitHub', href: profileLinks.esRenderEngine }],
+  },
+  {
+    title: 'Noriverse (놀이버스)',
+    icon: 'tabler:device-gamepad-2',
+    period: '2026',
+    category: 'Side Projects',
+    summary:
+      'Invite friends with a link to play Gomoku, chess, or drawing games in the browser. Switch games in the same room without installing an app or signing up.',
+    tags: labTags.noriverse,
+    links: [{ label: 'Open', href: profileLinks.noriverse }],
+  },
+  {
+    title: 'Blender Watch Faces',
+    icon: 'tabler:brand-blender',
+    period: '2022',
+    category: 'Side Projects',
+    summary:
+      'I rendered a 3D model under different lighting in Blender, then used gyroscope data in Watch Face Studio to blend the images as the wearer tilted the watch.',
+    tags: labTags.blenderWatchFaces,
+    links: [{ label: 'YouTube', href: profileLinks.blenderWatchFaces }],
+  },
+  {
     title: 'Avengers Key',
+    icon: 'tabler:apps',
     period: '2021',
     category: 'Side Projects',
     summary: 'A Stream Deck side project with animated graphic buttons and local PC command controls.',
-    tags: ['Stream Deck', 'Desktop Tools', 'Animation'],
+    tags: labTags.avengersKey,
     links: [{ label: 'GitHub', href: 'https://github.com/artrointel/streamdeck-avengers' }],
   },
   {
     title: 'EveryonesComplication',
+    icon: 'tabler:device-watch-stats',
     period: '2022',
     category: 'Side Projects',
     summary: 'A Wear OS complication app experiment that displayed Bitcoin pricing and alarms on Android watch faces.',
-    tags: ['Wear OS', 'Complication', 'Android'],
+    tags: labTags.everyonesComplication,
     links: [{ label: 'GitHub', href: 'https://github.com/artrointel/EveryonesComplication' }],
   },
   {
     title: 'Sword Art Online: Babel of Dungeon',
+    icon: 'tabler:chess-knight',
     period: '2016',
-    category: 'Early Works',
-    summary: 'A local indie RPG game experiment built with Unity3D in collaboration with an artist.',
-    tags: ['Unity3D', 'Game', 'Early Work'],
+    category: 'Experiments',
+    summary: 'A local indie RPG I built with an acquaintance as a Unity3D experiment.',
+    tags: labTags.babelOfDungeon,
     links: [{ label: 'YouTube', href: 'https://www.youtube.com/watch?v=FFwTGsyIyss&t=690s' }],
-  },
-];
-
-const categories: Array<{
-  title: LabCategory;
-  description: string;
-}> = [
-  {
-    title: 'AI-Assisted Toys',
-    description: 'Small utilities and playful apps built primarily through AI-assisted development.',
-  },
-  {
-    title: 'Experiments',
-    description: 'Small technical probes, graphics sketches, and implementation ideas.',
-  },
-  {
-    title: 'Side Projects',
-    description: 'Personal tools and apps that sit outside the main resume narrative.',
-  },
-  {
-    title: 'Early Works',
-    description: 'Older projects kept as part of the development trail.',
   },
 ];
 ---
 
 <Layout metadata={metadata} locale={locale}>
-  <div class="lab-content">
-    <Hero
-      tagline="Lab"
-      classes={{
-        container: 'py-10 md:py-14',
-        copy: 'pb-0',
-        subtitle: 'text-lg leading-8',
-      }}
-    >
-      <Fragment slot="title">Lab</Fragment>
-
-      <Fragment slot="subtitle">
-        Side projects, experiments, and archived works that sit outside my resume and blog.
-      </Fragment>
-    </Hero>
-
-    <section class="pb-16 md:pb-24">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6">
-        <div class="mb-8 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-end">
-          <div>
-            <p class="text-sm font-bold uppercase tracking-wide text-primary dark:text-blue-200">Scope</p>
-            <h2 class="mt-2 text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Non-resume workbench</h2>
-          </div>
-          <p class="text-base leading-7 text-muted dark:text-slate-300">
-            Lab is intentionally separate from both Resume and Blog: it keeps smaller builds discoverable without
-            treating them as career highlights or technical articles.
-          </p>
-        </div>
-
-        <div class="space-y-12">
-          {
-            categories.map((category) => {
-              const items = labItems.filter((item) => item.category === category.title);
-
-              return (
-                <section class="lab-category" aria-labelledby={`lab-${category.title.toLowerCase().replace(' ', '-')}`}>
-                  <div class="mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                      <h3
-                        id={`lab-${category.title.toLowerCase().replace(' ', '-')}`}
-                        class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white"
-                      >
-                        {category.title}
-                      </h3>
-                      <p class="mt-1 text-sm text-muted dark:text-slate-400">{category.description}</p>
-                    </div>
-                    <span class="text-sm text-muted dark:text-slate-400">{items.length} items</span>
-                  </div>
-
-                  <LabYearGroups items={items} locale={locale} />
-                </section>
-              );
-            })
-          }
-        </div>
-      </div>
-    </section>
-  </div>
+  <LabProjects items={labItems} locale={locale} />
 </Layout>

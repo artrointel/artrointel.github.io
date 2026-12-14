@@ -1,5 +1,6 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
+import { pageTitles } from '~/navigation';
 import { profileLinks } from '~/data/profile-links';
 import Hero from '~/components/widgets/Hero.astro';
 import Steps from '~/components/widgets/Steps.astro';
@@ -12,15 +13,14 @@ import metaLogoRaw from '~/assets/images/logo_metaintelligence.svg?raw';
 
 const metadata = {
   title: '이력서 - 김우현',
-  description:
-    'Android 그래픽스, 플랫폼 엔지니어링, AI 기반 제품 개발 분야에서 10년 이상의 실무 경험을 보유한 김우현의 이력서입니다.',
+  description: '김우현 이력서 · Android Graphics, Platform Engineering, AI 기반 제품 개발 분야의 실무 경험 약 10년',
 };
 ---
 
 <Layout metadata={metadata} locale="ko">
   <div class="resume-content">
     <Hero
-      tagline="이력서"
+      tagline="Curriculum Vitae"
       classes={{
         container: 'py-10 md:py-14',
         copy: 'pb-4 md:pb-6',
@@ -28,19 +28,19 @@ const metadata = {
         body: 'max-w-4xl',
       }}
     >
-      <Fragment slot="title">이력서</Fragment>
+      <Fragment slot="title">{pageTitles.resume}</Fragment>
       <Fragment slot="subtitle">
-        <span class="font-semibold">Android 그래픽스</span> · <span class="font-semibold">플랫폼 엔지니어링</span> ·
-        <span class="font-semibold">AI 기반 제품 개발</span> 분야의 10년 이상 실무 경험 보유.
+        <span class="font-semibold">Android Graphics</span> · <span class="font-semibold">Platform Engineering</span> ·
+        <span class="font-semibold">AI 기반 제품 개발</span> 경력 약 10년
       </Fragment>
       <Fragment slot="content">
         <div class="mx-auto mt-1 max-w-xl text-center">
           <div class="text-xs font-bold uppercase text-secondary dark:text-blue-200">목표 직무</div>
           <ul class="mt-3 grid gap-1.5 text-sm text-muted dark:text-slate-300">
-            <li>Android / 플랫폼 소프트웨어 엔지니어</li>
-            <li>그래픽스 / 멀티미디어 / 렌더링 엔지니어</li>
-            <li>AI 기반 제품 / PoC 엔지니어</li>
-            <li>테크니컬 리드 / 제품 중심 소프트웨어 엔지니어</li>
+            <li>Android / Platform Software Engineer</li>
+            <li>Graphics / Multimedia / Rendering Engineer</li>
+            <li>AI / Deep Learning Engineer</li>
+            <li>Technical Lead / Product-Oriented Software Engineer</li>
           </ul>
         </div>
       </Fragment>
@@ -50,7 +50,7 @@ const metadata = {
       <div class="mx-auto max-w-4xl px-4 sm:px-6">
         <div class="flex flex-wrap items-end justify-center gap-8 sm:gap-12">
           <div class="flex flex-col items-center gap-2">
-            <a href="https://www.samsung.com/" target="_blank" rel="noopener noreferrer" aria-label="삼성전자 로고">
+            <a href="https://www.samsung.com/" target="_blank" rel="noopener noreferrer" aria-label="삼성전자">
               <div class="flex h-12 w-40 items-center justify-center sm:h-14 sm:w-44">
                 <img
                   src={samsungLogoBlack.src}
@@ -75,14 +75,14 @@ const metadata = {
               href={profileLinks.metaIntelligence}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="메타인텔리전스 로고"
+              aria-label="MetaIntelligence"
             >
               <div class="flex h-12 w-16 items-center justify-center sm:h-14 sm:w-20">
-                <span class="sr-only">메타인텔리전스</span>
+                <span class="sr-only">MetaIntelligence</span>
                 <div class="meta-logo w-16 sm:w-20 [&>svg]:h-auto [&>svg]:w-full" set:html={metaLogoRaw} />
               </div>
             </a>
-            <span class="text-xs text-muted">2025 - 2026.07.27</span>
+            <span class="text-xs text-muted">2025 - 2026.07</span>
           </div>
         </div>
       </div>
@@ -94,60 +94,58 @@ const metadata = {
       items={[
         {
           title:
-            '개발 이사 (Executive Director) <br /> <span class="font-normal">코어 개발자 · 메타인텔리전스</span> <br /> <span class="text-sm font-normal">2025 - 2026.07.27</span>',
+            '개발이사 (Executive Director) <br /> <span class="font-normal">Core Developer · MetaIntelligence</span> <br /> <span class="text-sm font-normal">2025 - 2026.07</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
-            <li>개발 이사 겸 코어 개발자로서 주요 기술 과제의 설계, 구현 및 기술 의사결정을 주도했습니다.</li>
-            <li><a class="resume-link" href="${profileLinks.mvi}" target="_blank" rel="noopener noreferrer">MVI (Meta Vision AI)</a>: 제조 결함 탐지 제품의 공개 버전을 완성했습니다. GAN · Stable Diffusion 기반 풀스택 개발과 음영 대응 비전 탐지를 구현했습니다.</li>
-            <li><a class="resume-link" href="https://namespring-web.vercel.app/" target="_blank" rel="noopener noreferrer">Namespring</a>: 이름 추천 서비스의 백엔드와 React · Vite 기반 프론트엔드를 설계·개발해 공개 서비스로 완성했습니다.</li>
+            <li>주요 기술 과제의 설계·구현 및 기술 의사결정 주도</li>
+            <li><a class="resume-link" href="${profileLinks.mvi}" target="_blank" rel="noopener noreferrer">MVI (Meta Vision AI)</a> · GAN과 Stable Diffusion 기반 제조 결함 탐지 제품의 Full-Stack 개발 및 공개, 음영 환경의 결함 탐지 기능 구현</li>
+            <li><a class="resume-link" href="${profileLinks.nameSpring}" target="_blank" rel="noopener noreferrer">NameSpring</a> · 이름 추천 기능을 위한 Backend와 React·Vite 기반 Frontend 설계·개발 및 출시</li>
           </ul>`,
           icon: 'tabler:briefcase',
         },
         {
           title:
-            '소프트웨어 엔지니어 <br /> <span class="font-normal">Wonderland · AI Effects, 삼성전자</span> <br /> <span class="text-sm font-normal">2023 - 2025 · 주 역할</span>',
+            'Software Engineer <br /> <span class="font-normal">Wonderland · AI Effect, 삼성전자</span> <br /> <span class="text-sm font-normal">2023 - 2025 · 주 역할</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
-            <li><button type="button" class="resume-detail-link" data-modal-open="wonderland-modal" aria-haspopup="dialog" aria-controls="wonderland-modal">Wonderland</button> (<a class="resume-link" href="${profileLinks.goodLock}" target="_blank" rel="noopener noreferrer">Good Lock</a>)의 Wallpaper Transition Effects 코어 개발을 담당했습니다.</li>
-            <li>Galaxy 기기의 AI 비주얼 이펙트 공통 렌더링 라이브러리 <button type="button" class="resume-detail-link" data-modal-open="vanillavibes-modal" aria-haspopup="dialog" aria-controls="vanillavibes-modal">AI Effect</button>(프로젝트명: VanillaVibes)를 개발했으며, One UI 7.0부터 탑재되었습니다.</li>
-            <li>Transparent Video Player와 Skottie View 등 사내 그래픽스 라이브러리의 렌더링 성능과 런타임 안정성을 개선했습니다.</li>
+            <li><button type="button" class="resume-detail-link" data-modal-open="wonderland-modal" aria-haspopup="dialog" aria-controls="wonderland-modal">Wonderland</button> (<a class="resume-link" href="${profileLinks.goodLock}" target="_blank" rel="noopener noreferrer">Good Lock</a>)의 3D Renderer 설계·구현 및 Wallpaper Transition Effects 개발</li>
+            <li>Galaxy AI 시각 효과를 위한 사내 공용 View Library <button type="button" class="resume-detail-link" data-modal-open="vanillavibes-modal" aria-haspopup="dialog" aria-controls="vanillavibes-modal">AI Effect</button> (VanillaVibes) 개발 및 One UI 7.0부터 탑재</li>
+            <li class="text-pretty">Transparent Video Player와 Skottie View 등 사내 Graphics Library의 Rendering 구현 · 성능 최적화</li>
           </ul>`,
           icon: 'tabler:briefcase',
         },
         {
           title:
-            '플랫폼 소프트웨어 엔지니어 <br /> <span class="font-normal">Watch Face Studio, 삼성전자</span> <br /> <span class="text-sm font-normal">2020 - 2025 · 병행 역할</span>',
+            'Platform Software Engineer <br /> <span class="font-normal">Watch Face Studio, 삼성전자</span> <br /> <span class="text-sm font-normal">2020 - 2025 · 병행 역할</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
-            <li><a class="resume-link" href="https://developer.android.com/training/wearables/wff" target="_blank" rel="noopener">WFF (Watch Face Format)</a>의 <a class="resume-link" href="/ko/wff-xsd-design-rationale-ko">XML 스키마를 XSD로 설계·구현</a>하고, 호환성과 품질 검증을 위한 <a class="resume-link" href="https://github.com/google/watchface/tree/main/third_party/wff/specification/validator" target="_blank" rel="noopener noreferrer">Validator</a>를 개발했습니다.</li>
-            <li><a class="resume-link" href="https://developer.samsung.com/watch-face-studio/overview.html" target="_blank" rel="noopener">Watch Face Studio</a>의 프리뷰 렌더러 개발에 참여했습니다.</li>
-            <li>Wear OS의 Watch Face Runtime 개발에 참여했으며, 해당 Runtime은 이후 Android 플랫폼에 채택·통합됐습니다.</li>
+            <li class="text-pretty"><a class="resume-link" href="https://developer.android.com/training/wearables/wff" target="_blank" rel="noopener">WFF (Watch Face Format)</a> 초기 Schema 공동 설계 · <a class="resume-link" href="/ko/wff-xsd-design-rationale-ko">XSD 설계·구현</a> 및 규격 검증용 <a class="resume-link" href="https://github.com/google/watchface/tree/main/third_party/wff/specification/validator" target="_blank" rel="noopener noreferrer">Validator</a> 개발</li>
+            <li><a class="resume-link" href="https://developer.samsung.com/watch-face-studio/overview.html" target="_blank" rel="noopener">Watch Face Studio</a>의 Web Canvas 기반 Preview Renderer 개발 참여</li>
+            <li>Wear OS에 탑재된 Watch Face Runtime 개발 참여</li>
           </ul>`,
           icon: 'tabler:briefcase',
         },
         {
           title:
-            'Android 그래픽스 엔지니어 <br /> <span class="font-normal">삼성전자</span> <br /> <span class="text-sm font-normal">2019 - 2020</span>',
+            'Android Graphics Engineer <br /> <span class="font-normal">삼성전자</span> <br /> <span class="text-sm font-normal">2019 - 2020</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
-            <li>Runtime Gradient Blur와 <a class="resume-link" href="/ko/android-blur-view-within-multi-windows-ko/">멀티 윈도우 블러</a> 효과를 구현했습니다. 관련 특허군에는 <a class="resume-link" href="https://patents.google.com/patent/US12511803B2/en" target="_blank" rel="noopener">US12511803B2</a>와 <a class="resume-link" href="https://patents.google.com/patent/EP4167190B1/en" target="_blank" rel="noopener">EP4167190B1</a>이 있습니다.</li>
-            <li>윈도우에 독립적인 Android View 블러를 PoC와 보고서로 검증했고 이후 담당 팀을 통해 삼성 스마트폰에 적용됐습니다.</li>
-            <li>오픈소스 <a class="resume-link" href="${profileLinks.rainEffect}" target="_blank" rel="noopener">RainEffect</a>를 분석해 삼성 사내 워치 페이스의 <a class="resume-link" href="${profileLinks.weatherRaindrop}" target="_blank" rel="noopener">Weather-Raindrop</a> 렌더링을 구현했습니다.</li>
+            <li>Android View 배경에 다른 App 화면을 흐리게 표시하는 <a class="resume-link" href="/ko/android-blur-view-within-multi-windows-ko/">Multi-Window Blur</a> 연구 및 PoC 구현</li>
+            <li>Runtime Gradient Blur 개발 및 관련 특허 공동 발명(미국 <a class="resume-link" href="${profileLinks.usPatent}" target="_blank" rel="noopener">US12511803B2</a> · 유럽 <a class="resume-link" href="${profileLinks.epPatent}" target="_blank" rel="noopener">EP4167190B1</a>)</li>
           </ul>`,
           icon: 'tabler:brand-android',
         },
         {
           title:
-            'Tizen 그래픽스 엔지니어 <br /> <span class="font-normal">삼성전자</span> <br /> <span class="text-sm font-normal">2018 - 2019</span>',
+            'Tizen Graphics Engineer <br /> <span class="font-normal">삼성전자</span> <br /> <span class="text-sm font-normal">2018 - 2020</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
-            <li>삼성 사내 워치 페이스의 <a class="resume-link" href="https://www.youtube.com/watch?v=B_CbUWJJ4cw" target="_blank" rel="noopener">Activity Sparkles</a> 렌더링을 구현했습니다.</li>
-            <li>Tizen 기반 삼성 워치를 위한 DALi 기반 3D 워치 페이스 도구 WatchFactory 실험 프로젝트에 참여했습니다. 이 프로젝트는 이후 Watch Face Studio로 발전했습니다.</li>
+            <li>Galaxy Watch의 기본 Watch Face인 <a class="resume-link" href="https://www.youtube.com/watch?v=B_CbUWJJ4cw" target="_blank" rel="noopener">Activity Sparkles</a>와 <a class="resume-link" href="${profileLinks.weatherRaindrop}" target="_blank" rel="noopener">Weather-Raindrop</a>의 Rendering 구현. 빗방울 효과는 Open Source 예제 <a class="resume-link" href="${profileLinks.rainEffect}" target="_blank" rel="noopener">RainEffect</a> 참고</li>
+            <li>Tizen용 3D Watch Face 제작 도구 WatchFactory 개발 참여</li>
           </ul>`,
           icon: 'tabler:device-watch',
         },
         {
           title:
-            '모바일 GPU 드라이버 엔지니어 <br /> <span class="font-normal">삼성전자</span> <br /> <span class="text-sm font-normal">2016 - 2018</span>',
+            'Mobile GPU Driver Engineer <br /> <span class="font-normal">삼성전자</span> <br /> <span class="text-sm font-normal">2016 - 2018</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
-            <li>삼성 모바일 제품을 위한 ARM Mali GPU 드라이버를 개발했습니다.</li>
-            <li>드라이버 안정성, Khronos 적합성, 성능 최적화를 담당했습니다.</li>
-            <li>저수준 프로파일링 도구를 활용해 복잡한 GPU 드라이버 문제를 분석하고 해결했습니다.</li>
+            <li>삼성전자 Android 단말용 Arm Mali GPU Driver 포팅·품질검증</li>
+            <li>GPU Profiling을 통한 Rendering 오류 및 성능 병목 분석과 해결</li>
           </ul>`,
           icon: 'tabler:cpu',
         },
@@ -157,19 +155,19 @@ const metadata = {
 
     <Steps
       id="programs"
-      title="프로그램과 리더십"
-      subtitle="삼성전자 재직 이력과 별도로 수행한 학생 개발자 프로그램 및 리더십 활동입니다."
+      title="대외 활동과 교육"
+      subtitle="대학 재학 중 참여한 개발 및 교육 활동"
       items={[
         {
           title:
-            '삼성소프트웨어멤버십 <br /> <span class="font-normal">학생 개발자 프로그램</span> <br /> <span class="text-sm font-normal">2014 - 2015</span>',
+            'Samsung Software Membership <br /> <span class="font-normal">학생 개발자 과정</span> <br /> <span class="text-sm font-normal">2014 - 2015</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
-            <li>삼성소프트웨어멤버십 24-1기 정회원으로 선발됐습니다.</li>
-            <li>2014년부터 2015년까지 교육팀장으로 활동했습니다.</li>
-            <li><a class="resume-link" href="${profileLinks.mathSlides}" target="_blank" rel="noopener noreferrer">3D 프로그래밍을 위한 벡터·행렬·쿼터니언</a> 세미나를 진행했습니다. <button type="button" class="resume-detail-link" data-modal-open="seminar-3d-math-modal" aria-haspopup="dialog" aria-controls="seminar-3d-math-modal" aria-label="3D 수학 세미나 미리보기">미리보기</button></li>
-            <li><a class="resume-link" href="${profileLinks.openMpSlides}" target="_blank" rel="noopener noreferrer">OpenMP·MPI 입문</a> 세미나를 진행했습니다. <button type="button" class="resume-detail-link" data-modal-open="seminar-openmp-modal" aria-haspopup="dialog" aria-controls="seminar-openmp-modal" aria-label="OpenMP·MPI 세미나 미리보기">미리보기</button></li>
-            <li>3D 게임 엔진과 교량 시뮬레이션 프로젝트 <button type="button" class="resume-detail-link" data-modal-open="crossbridge-modal" aria-haspopup="dialog" aria-controls="crossbridge-modal">Cross the Bridge</button>를 이끌고 물리 엔진 RPEngine을 개발했습니다.</li>
-            <li>외부 집단지성을 활용한 음성 기반 Android 시스템 서비스 <button type="button" class="resume-detail-link" data-modal-open="smartvoice-modal" aria-haspopup="dialog" aria-controls="smartvoice-modal">SmartVoice</button>와 관련 AOSP 플랫폼 변경을 개발했습니다.</li>
+            <li>Samsung Software Membership 24-1기 정회원 선발</li>
+            <li>교육팀장 활동</li>
+            <li><a class="resume-link" href="${profileLinks.mathSlides}" target="_blank" rel="noopener noreferrer">3D Programming을 위한 Vector·Matrix·Quaternion</a> 발표 · <button type="button" class="resume-detail-link" data-modal-open="seminar-3d-math-modal" aria-haspopup="dialog" aria-controls="seminar-3d-math-modal" aria-label="3D 수학 발표 자료 미리보기">미리보기</button></li>
+            <li><a class="resume-link" href="${profileLinks.openMpSlides}" target="_blank" rel="noopener noreferrer">OpenMP·MPI 입문</a> 발표 · <button type="button" class="resume-detail-link" data-modal-open="seminar-openmp-modal" aria-haspopup="dialog" aria-controls="seminar-openmp-modal" aria-label="OpenMP·MPI 발표 자료 미리보기">미리보기</button></li>
+            <li><button type="button" class="resume-detail-link" data-modal-open="crossbridge-modal" aria-haspopup="dialog" aria-controls="crossbridge-modal">Cross the Bridge</button> · 3D Game Engine 및 교량 Simulation 개발 총괄, C++ 기반 Rigid Body Physics Engine(RPEngine) 구현</li>
+            <li><button type="button" class="resume-detail-link" data-modal-open="smartvoice-modal" aria-haspopup="dialog" aria-controls="smartvoice-modal">SmartVoice</button> · 외부 집단지성을 활용한 음성 기반 Android System Service 개발 및 AOSP 수정</li>
           </ul>`,
           icon: 'tabler:school',
         },
@@ -183,14 +181,14 @@ const metadata = {
       items={[
         {
           title:
-            '소프트웨어공학·응용수학 학사 <br /> <span class="font-normal">금오공과대학교</span> <br /> <span class="text-sm font-normal">2008 - 2015</span>',
+            'Software Engineering & Applied Mathematics 학사 <br /> <span class="font-normal">금오공과대학교</span> <br /> <span class="text-sm font-normal">2008 - 2015</span>',
           icon: 'tabler:school',
         },
         {
-          title: '학생 프로젝트 <br /> <span class="text-sm font-normal">금오공과대학교</span>',
+          title: '학생 개발 활동 <br /> <span class="text-sm font-normal">금오공과대학교</span>',
           description: `<ul class="list-disc pl-5 space-y-1">
-            <li><button type="button" class="resume-detail-link" data-modal-open="friendly-farm-modal" aria-haspopup="dialog" aria-controls="friendly-farm-modal">Friendly Farm</button>: 농장 시뮬레이션과 디펜스 게임플레이를 결합한 소셜 네트워크 게임의 프로젝트 리드를 맡았습니다.</li>
-            <li><button type="button" class="resume-detail-link" data-modal-open="family-story-modal" aria-haspopup="dialog" aria-controls="family-story-modal">Family Story</button>: 가족 중심 SNS를 Android 하이브리드 웹 앱으로 개발하고 프로젝트를 이끌었습니다.</li>
+            <li><button type="button" class="resume-detail-link" data-modal-open="friendly-farm-modal" aria-haspopup="dialog" aria-controls="friendly-farm-modal">Friendly Farm</button> · 졸업 과제로 농장 경영과 방어를 결합한 Social Network Game 개발 주도</li>
+            <li><button type="button" class="resume-detail-link" data-modal-open="family-story-modal" aria-haspopup="dialog" aria-controls="family-story-modal">Family Story</button> · Super App Korea 2013 공개 Hackathon에서 가족용 SNS(Android Hybrid Web App) 설계·개발 주도</li>
           </ul>`,
           icon: 'tabler:school',
         },
@@ -200,20 +198,20 @@ const metadata = {
 
     <Features3
       title="기술 역량"
-      subtitle="제품 개발과 연구에 활용해 온 핵심 기술 스택입니다."
+      subtitle="제품 개발과 연구에 활용한 핵심 기술"
       columns={3}
       classes={{ items: { container: 'skills-grid mt-10 max-w-5xl', panel: 'max-w-none w-full' } }}
       items={[
         { title: '언어', description: 'C++, Java, Kotlin, Python, C#, GLSL, TypeScript, HTML', icon: 'tabler:code' },
         {
-          title: '그래픽스와 GPU',
-          description: 'OpenGL ES, Unity3D, Renderdoc, Mali Graphics Debugger',
+          title: 'Graphics & GPU',
+          description: 'OpenGL ES, DALi, Unity3D, RenderDoc, Mali Graphics Debugger',
           icon: 'tabler:cube',
         },
         { title: 'AI', description: 'Deep Learning, Generative AI, PyTorch, TensorFlow', icon: 'tabler:brain' },
         {
-          title: '프레임워크와 플랫폼',
-          description: 'Android Framework, Android Wear, React, Electron, Vite',
+          title: 'Frameworks & Platforms',
+          description: 'Android Framework, Wear OS, Tizen, React, Electron, Vite',
           icon: 'tabler:device-mobile',
         },
         {
@@ -232,17 +230,16 @@ const metadata = {
           description: `Seongsoo Choi, <strong>Woohyun Kim</strong>, Jongho Kim, "Compression of Hamiltonian matrix: Application to spin-1/2 Heisenberg square lattice," AIP Advances (2016). <span class="reference-links"><a class="reference-link" href="https://doi.org/10.1063/1.4963834" target="_blank" rel="noopener noreferrer">DOI</a><a class="reference-link" href="${profileLinks.paperPdf}" target="_blank" rel="noopener noreferrer">PDF (Semantic Scholar)</a></span>`,
         },
         {
-          title: 'K-Hackathon 3 (2015): 최우수상·미래창조과학부 장관상',
-          description:
-            '웹 기반 글로벌 무료 인터넷 전화 서비스 Team Globell로 최우수상을 수상했습니다.<span class="reference-links"><a class="reference-link" href="https://eng.kumoh.ac.kr/cs/sub0604.do?article.offset=120&amp;articleLimit=10&amp;articleNo=339942&amp;mode=view" target="_blank" rel="noopener noreferrer">학교 수상 기록</a></span>',
+          title: 'K-Hackathon 3 (2015) · 최우수상 및 미래창조과학부 장관상',
+          description: `Team Globell · Web 기반 무료 국제전화<span class="reference-links"><a class="reference-link" href="${profileLinks.awardRecord}" target="_blank" rel="noopener noreferrer">학교 수상 기록</a></span>`,
         },
         {
-          title: 'KIT Engineering Fair (2014): 은상',
-          description: '농장 시뮬레이션 SNG Team Friendly Farm으로 수상했습니다.',
+          title: 'KIT Engineering Fair (2014) · 은상',
+          description: 'Team Friendly Farm · 농장 경영 SNG',
         },
         {
-          title: 'HPCSS@UNIST (2014): 우수 기여상',
-          description: '슈퍼컴퓨팅을 활용한 이중 슬릿 실험 시뮬레이션 Team UIRI로 수상했습니다.',
+          title: 'HPCSS@UNIST (2014) · 우수 기여상',
+          description: 'Team UIRI · Simulation of the Double-Slit Experiment on a Supercomputer',
         },
       ]}
       image={{

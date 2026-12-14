@@ -1,179 +1,149 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
-import Hero from '~/components/widgets/Hero.astro';
-import LabYearGroups from '~/components/widgets/LabYearGroups.astro';
+import LabProjects from '~/components/widgets/LabProjects.astro';
+import { labTags } from '~/data/lab-tags';
 import { canvasLinks, profileLinks, shaderLinks } from '~/data/profile-links';
-
-type LabCategory = 'AI 활용 프로젝트' | '기술 실험' | '사이드 프로젝트' | '초기 프로젝트';
-
-interface LabItem {
-  title: string;
-  period: string;
-  category: LabCategory;
-  summary: string;
-  tags: string[];
-  links?: Array<{ label: string; href: string }>;
-}
 
 const metadata = {
   title: '프로젝트 랩 - 김우현',
-  description: '김우현의 AI 활용 프로젝트, 기술 실험, 사이드 프로젝트와 초기 프로젝트를 정리한 공간입니다.',
+  description: '김우현의 AI 활용 프로젝트, 기술 실험, 사이드 프로젝트를 정리한 공간입니다.',
 };
 
-const labItems: LabItem[] = [
+const labItems = [
   {
     title: 'R.E.P.O. Mods',
+    icon: 'tabler:puzzle',
     period: '2026',
     category: 'AI 활용 프로젝트',
     summary: 'R.E.P.O. 게임플레이 모드를 개발해 Thunderstore에 배포했습니다.',
-    tags: ['R.E.P.O.', '게임 모드', 'AI 지원 개발'],
+    tags: labTags.repoMods,
     links: [{ label: '열기', href: 'https://thunderstore.io/c/repo/?search=artrointel' }],
   },
   {
     title: 'KNTI',
+    icon: 'tabler:writing',
     period: '2026',
     category: 'AI 활용 프로젝트',
     summary:
       '한자 획수 또는 한글 필획을 전통 성명학 81격으로 분석해 이름 유형과 생애 흐름을 보여주는 웹 애플리케이션입니다.',
-    tags: ['이름 분석', '한글·한자', '성명학 81격', '웹 애플리케이션', 'AI 지원 개발'],
+    tags: labTags.knti,
     links: [{ label: '열기', href: 'https://artrointel.github.io/knti/' }],
   },
   {
     title: 'Rusher',
+    icon: 'tabler:wave-sine',
     period: '2026',
     category: 'AI 활용 프로젝트',
     summary: '업로드한 음악을 분석해 해당 트랙으로 플레이 가능한 리듬 게임을 생성하는 웹 애플리케이션입니다.',
-    tags: ['리듬 게임', '음악 업로드', 'Web Audio', 'AI 지원 개발', 'Codex'],
+    tags: labTags.rusher,
     links: [{ label: '열기', href: 'https://artrointel.github.io/rusher' }],
   },
   {
     title: 'Dia2Dic',
+    icon: 'tabler:book-2',
     period: '2026',
     category: 'AI 활용 프로젝트',
     summary: '디아블로 II 아이템 정보를 빠르게 조회할 수 있도록 구축한 경량 검색형 데이터베이스입니다.',
-    tags: ['게임 도구', '검색', 'AI 지원 개발', 'Codex'],
+    tags: labTags.dia2dic,
     links: [{ label: '열기', href: 'https://artrointel.github.io/dia2dic' }],
   },
   {
     title: 'Aion2Boss',
+    icon: 'tabler:clock-bolt',
     period: '2025',
     category: 'AI 활용 프로젝트',
     summary: '아이온 2 필드 보스의 출현 일정을 추적하고 관리하기 위한 게임 보조 웹 애플리케이션입니다.',
-    tags: ['게임 도구', '스케줄러', 'AI 지원 개발', 'Codex'],
+    tags: labTags.aion2Boss,
     links: [{ label: '열기', href: 'https://artrointel.github.io/aion2boss' }],
   },
   {
     title: 'Minigame',
+    icon: 'tabler:dice-5',
     period: '2025',
     category: 'AI 활용 프로젝트',
     summary: '무작위 추첨과 그룹 활동을 지원하는 웹 기반 미니게임 컬렉션입니다.',
-    tags: ['웹 게임', '무작위 추첨', 'AI 지원 개발', 'Codex'],
+    tags: labTags.minigame,
     links: [{ label: '열기', href: profileLinks.minigame }],
   },
   {
     title: 'GL Transitions / Shadertoy',
+    icon: 'tabler:layers-intersect',
     period: '2023',
     category: '기술 실험',
-    summary: '셰이더 렌더링과 화면 전환 효과를 검증하기 위해 공개한 GLSL 기반 그래픽스 실험입니다.',
-    tags: ['GLSL', 'ShaderToy', 'Visual Effects'],
+    summary:
+      'Wonderland 전환 효과 중 두 이미지의 윤곽선을 강조하는 EdgeTransition 셰이더를 gl-transitions에 기여했습니다. 다른 셰이더 실험은 Shadertoy에 공개했습니다.',
+    tags: labTags.glTransitions,
     links: shaderLinks,
   },
   {
     title: 'CanvasOverGLView / CanvasOverGLES',
+    icon: 'tabler:vector',
     period: '2022',
     category: '기술 실험',
-    summary: 'GLES 기반 View와 Surface 위에 Android Canvas 콘텐츠를 그리기 위한 그래픽스 라이브러리 실험입니다.',
-    tags: ['Android', 'OpenGL ES', 'Canvas'],
+    summary:
+      '워치페이스 렌더링을 위해 Android Canvas에 그린 프레임을 GL 스레드에서 외부 텍스처로 갱신하는 방식을 실험했습니다. CPU로 이미지를 복사하는 단계를 줄이는 것이 목표였습니다.',
+    tags: labTags.canvasOverGLView,
     links: canvasLinks,
   },
   {
+    title: 'ESRenderEngine',
+    icon: 'tabler:cube-3d-sphere',
+    period: '2017',
+    category: '기술 실험',
+    summary: 'Android에서 OpenGL ES의 렌더링 과정을 익히기 위해 만든 예제 모음입니다.',
+    tags: labTags.esRenderEngine,
+    links: [{ label: 'GitHub', href: profileLinks.esRenderEngine }],
+  },
+  {
+    title: '놀이버스 (Noriverse)',
+    icon: 'tabler:device-gamepad-2',
+    period: '2026',
+    category: '사이드 프로젝트',
+    summary:
+      '설치나 회원가입 없이 링크로 친구를 초대해 오목, 체스, 캐치마인드 등을 함께 즐기는 브라우저 게임 플랫폼입니다. 같은 방에서 게임을 바꿀 수 있습니다.',
+    tags: labTags.noriverse,
+    links: [{ label: '열기', href: profileLinks.noriverse }],
+  },
+  {
+    title: 'Blender 워치페이스',
+    icon: 'tabler:brand-blender',
+    period: '2022',
+    category: '사이드 프로젝트',
+    summary:
+      'Blender에서 조명 각도를 바꿔 렌더링한 이미지를 Watch Face Studio에서 워치의 기울기에 따라 섞어 입체감을 구현했습니다.',
+    tags: labTags.blenderWatchFaces,
+    links: [{ label: 'YouTube', href: profileLinks.blenderWatchFaces }],
+  },
+  {
     title: 'Avengers Key',
+    icon: 'tabler:apps',
     period: '2021',
     category: '사이드 프로젝트',
     summary: '애니메이션 그래픽 버튼과 로컬 PC 명령 제어 기능을 갖춘 Stream Deck 프로젝트입니다.',
-    tags: ['Stream Deck', '데스크톱 도구', '애니메이션'],
+    tags: labTags.avengersKey,
     links: [{ label: 'GitHub', href: 'https://github.com/artrointel/streamdeck-avengers' }],
   },
   {
     title: 'EveryonesComplication',
+    icon: 'tabler:device-watch-stats',
     period: '2022',
     category: '사이드 프로젝트',
     summary: 'Android 워치 페이스에 비트코인 가격과 알림을 표시하는 Wear OS 컴플리케이션 앱 실험입니다.',
-    tags: ['Wear OS', 'Complication', 'Android'],
+    tags: labTags.everyonesComplication,
     links: [{ label: 'GitHub', href: 'https://github.com/artrointel/EveryonesComplication' }],
   },
   {
     title: 'Sword Art Online: Babel of Dungeon',
+    icon: 'tabler:chess-knight',
     period: '2016',
-    category: '초기 프로젝트',
-    summary: '아티스트와 협업해 Unity3D로 개발한 로컬 인디 RPG 프로젝트입니다.',
-    tags: ['Unity3D', '게임', '초기 프로젝트'],
+    category: '기술 실험',
+    summary: '지인과 함께 Unity3D로 개발한 로컬 인디 RPG 실험 프로젝트입니다.',
+    tags: labTags.babelOfDungeon,
     links: [{ label: 'YouTube', href: 'https://www.youtube.com/watch?v=FFwTGsyIyss&t=690s' }],
   },
-];
-
-const categories: Array<{ title: LabCategory; description: string }> = [
-  {
-    title: 'AI 활용 프로젝트',
-    description: 'AI 지원 개발 워크플로로 구현한 실용 도구와 인터랙티브 애플리케이션입니다.',
-  },
-  { title: '기술 실험', description: '그래픽스 기술과 구현 아이디어의 타당성을 검증한 실험입니다.' },
-  { title: '사이드 프로젝트', description: '주요 경력과 별도로 개발한 개인 도구 및 애플리케이션입니다.' },
-  { title: '초기 프로젝트', description: '초기 개발 경력의 기술적 흐름을 보여주는 프로젝트입니다.' },
 ];
 ---
 
 <Layout metadata={metadata} locale="ko">
-  <div class="lab-content">
-    <Hero
-      tagline="LAB"
-      classes={{
-        container: 'py-10 md:py-14',
-        copy: 'pb-0',
-        subtitle: 'text-lg leading-8',
-      }}
-    >
-      <Fragment slot="title">프로젝트 랩</Fragment>
-      <Fragment slot="subtitle">주요 경력 외의 사이드 프로젝트, 기술 검증과 초기 개발 작업을 정리합니다.</Fragment>
-    </Hero>
-
-    <section class="pb-16 md:pb-24">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6">
-        <div class="mb-8 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-end">
-          <div>
-            <p class="text-sm font-bold uppercase text-primary dark:text-blue-200">구성</p>
-            <h2 class="mt-2 text-3xl font-bold text-gray-900 dark:text-white">기타 프로젝트 및 기술 실험</h2>
-          </div>
-          <p class="text-base leading-7 text-muted dark:text-slate-300">
-            핵심 경력과 기술 아티클에는 포함되지 않은 구현 결과와 실험 기록을 별도로 구성했습니다.
-          </p>
-        </div>
-
-        <div class="space-y-12">
-          {
-            categories.map((category, categoryIndex) => {
-              const items = labItems.filter((item) => item.category === category.title);
-              const categoryId = `lab-ko-${categoryIndex}`;
-
-              return (
-                <section class="lab-category" aria-labelledby={categoryId}>
-                  <div class="mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                      <h3 id={categoryId} class="text-2xl font-semibold text-gray-900 dark:text-white">
-                        {category.title}
-                      </h3>
-                      <p class="mt-1 text-sm text-muted dark:text-slate-400">{category.description}</p>
-                    </div>
-                    <span class="text-sm text-muted dark:text-slate-400">{items.length}개</span>
-                  </div>
-
-                  <LabYearGroups items={items} locale="ko" />
-                </section>
-              );
-            })
-          }
-        </div>
-      </div>
-    </section>
-  </div>
+  <LabProjects items={labItems} locale="ko" />
 </Layout>
