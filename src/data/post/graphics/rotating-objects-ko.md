@@ -1,7 +1,7 @@
 ---
 publishDate: 2019-04-28T13:32:20+03:00
-title: "3D 엔진에서 오브젝트를 회전시키는 방법"
-excerpt: "드래그 입력을 이용한 오브젝트 회전, 오비탈 카메라, 이동 가능한 카메라 기준 회전을 수식과 함께 정리합니다."
+title: "Rotating objects in 3D Engines"
+excerpt: "3D Engine에서 object 회전시키기"
 author: "Woohyun Kim"
 category: "Graphics"
 tags:
@@ -15,81 +15,119 @@ translations:
   en: "rotating-objects"
 ---
 
-마우스로 오브젝트를 회전시키는 기능은 겉보기보다 훨씬 미묘합니다. 카메라가 고정되어 있는지, 오브젝트를 보는 카메라가 공전하는지, 이미 카메라가 기울어진 상태인지에 따라 같은 드래그 입력도 전혀 다른 의미를 갖기 때문입니다. 이 글에서는 3D 엔진에서 자주 쓰는 세 가지 회전 방식과 그 수학적 배경을 정리해 보겠습니다.
+## Rotating Objects
+
+3D Engine을 사용하다 보면 object를 회전시킬 일이 많다. 수학적 정리를 바탕으로 몇 가지 회전 알고리즘을 설명과 함께 공유한다.\
+물론 이 외에도 여러 가지 방법이 있을 수 있다.
 
 ---
 
-## 1. 2D 화면의 마우스 드래그로 오브젝트 회전시키기
+### 1. 2D 화면에서 mouse drag로 3D 공간의 object 회전시키기
 
-우선 카메라가 고정되어 있다고 가정해 보겠습니다. 이 경우 필요한 값은 클릭이 시작된 지점 `P = (x, y)` 와 현재 드래그 지점 `P' = (x', y')` 두 개뿐입니다.
+사용자가 화면에서 mouse drag로 object를 회전시키고자 한다고 가정하자.
+즉, 화면에서 mouse를 눌렀을 때와 drag할 때의 두 위치를 가지고 object를 회전시켜야 한다. 편의상 camera의 transform matrix도 고정되어 있다고 가정하자.\
+그러면 object와 mouse drag의 움직임은 아래 그림과 같을 것이다.
 
 <img src="/assets/projects/rotating-objects/rotating-objects.png" />
 
-드래그 벡터 `M = P' - P` 는 회전량의 크기를 알려줍니다. 카메라가 `(0, 0, a)` 위치에서 원점을 바라보고 있다면, `M` 과 카메라의 시선 방향 `(0, 0, -a)` 의 외적을 통해 회전축을 구할 수 있습니다.
+왼쪽 원은 drag의 시작점(mouse를 눌렀을 때)이고, 오른쪽 원은 해당 frame에서 마지막으로 drag한 위치이다. 그러면 사용자는 box(object)를 오른쪽 위 방향으로 drag한 길이만큼 회전시키고자 했다고 볼 수 있다. 즉, display space의 두 점을 world space의 위치로 변환해야 한다.
+
+**1) 화면에서 $P \rightarrow P'$로 drag할 때, $P=(x, y)$, $P'=(x', y')$로 정의하자.**\
+그러면 각도의 크기는 MouseDirection $M = P' - P$의 scalar 값으로 정할 수 있다.
+
+**2) Object를 보여 주는 고정된 camera의 위치를 $(0, 0, a > 0)$이라 가정하자.**\
+그러면 아래 그림처럼 $M$과 camera의 'LookAt' 방향 vector $(0, 0, -a)$의 cross product로 회전축을 구할 수 있다.
 
 <img src="/assets/projects/rotating-objects/rotating-objects-cross.png" />
 
-즉, angle-axis 회전에 필요한 두 요소를 다음처럼 얻을 수 있습니다.
+이로써 각도와 회전축을 모두 구했다. 이 angle-axis로 rotation quaternion을 만들어 object를 회전시키자.
 
-- 회전 각도는 드래그 길이 `|M|`
-- 회전축은 `cross((0, 0, -1), M)`
-
-이 값을 이용해 쿼터니언을 만들고, 드래그 시작 시점의 오브젝트 orientation에 곱해주면 됩니다.
+Source code는 다음과 같을 것이다.
 
 ```java
 @Override
 public void onDown(MouseEvent e, Object o) {
-	// 드래그 시작 시점의 orientation을 저장한다.
+	// get previous orientation of the object on click-down.
 	prevOrientation = o.get().getTransformData().getOrientation();
+	// get mouse click-down position.
 	prevX = e.x;
 	prevY = e.y;
 }
-
-// Canvas는 오른쪽이 +x, 아래쪽이 +y이다.
+// Note: Canvas defines right direction as +x, down direction as +y.
 @Override
 public void onDrag(MouseEvent e, Object o) {
+	// Calculate P' - P = (dx, dy) = delta
 	int dx = e.x - prevX;
 	int dy = e.y - prevY;
 	Vector3f delta = new Vector3f(dx, -dy, 0);
 
+	// Angle
 	float angle = delta.length();
+
+	// Axis: find axis of the rotation. (0, 0, -1) is just a position of fixed camera for this calculation.
 	Vector3f rotAxis = new Vector3f(0, 0, -1).cross(delta).normalize();
 
+	// Create and apply the rotation to previous object's orientation and set this orientation to the object.
 	Quaternionf rotation = new Quaternionf(new AxisAngle4f(angle, rotAxis));
 	Quaternionf newOrientation = new Quaternionf(prevOrientation).mul(rotation);
 
+	// This newOrientation could be replaced by rotation * prevOrientation as needed.
 	o.get().getTransformData().setOrientation(newOrientation);
 }
 ```
 
-이 방식은 카메라가 고정되어 있을 때는 잘 동작합니다. 다만 오브젝트의 로컬 축이 180도 이상 뒤집히기 시작하면, 드래그 방향과 실제 회전 결과가 직관적으로 느껴지지 않을 수 있습니다. 화면은 그대로인데 오브젝트만 뒤집혀 있기 때문입니다.
+이 방식은 잘 동작할 것이다. 그런데 위 코드처럼 local 기준으로 회전시켜 보면 어느 한 축의 회전 각도가 180도를 넘었을 때 object를 원하는 대로 회전시키기가 조금 어렵다는 것을 알 수 있다. Object가 뒤집혔기 때문이다. Camera의 view matrix가 고정되어 있으므로 뒤집힌 상태의 object를 회전시키는 것은 직관적이지 않을 것이다.
 
-즉, FPS처럼 1인칭 시점 기반 제어에는 어울릴 수 있지만, 모델 뷰어나 에디터처럼 고정 카메라로 대상을 관찰하는 용도에는 다음 방식이 더 자연스럽습니다.
+이처럼 local 기준으로 회전시키는 방법은 FPS 게임과 같은 1인칭 camera view에 쓰인다. 그런데 우리는 3인칭 camera view처럼 camera가 고정되어 있다고 가정했다. 그러니 다음 방법을 시도해 보자.
 
 ---
 
-## 2. 오브젝트 대신 카메라를 공전시키기
+### 2. Mouse drag에 의한 camera의 orbital rotation
 
-모델 뷰어나 프리뷰 도구에서는 오브젝트를 직접 돌리기보다 카메라가 대상을 중심으로 공전하도록 만드는 편이 훨씬 자연스럽습니다. 사용자는 사실상 구면 위를 드래그하면서 대상을 둘러보는 것이고, 감각적으로는 Google Earth와 비슷합니다.
+이번에는 object 대신 camera를 회전시켜 보자. Drag event가 발생할 때마다 화면에 보이는 object는 camera의 view matrix로도 변환할 수 있다. Drag한 뒤에 어떻게 되어야 할지 상상해 보자. 아마 사용자는 sphere 위에서 주위를 둘러보고 싶을 것이다. 실제로 Google Earth와 같다.
 
-이때는 화면상의 드래그를 월드 좌표계가 아니라 카메라 좌표계에서 해석해야 합니다. 따라서 먼저 카메라의 직교 기저를 구해야 합니다.
+이를 위해 먼저 camera matrix의 orthogonal basis를 구해야 한다. Camera의 local coordinate system을 기준으로 camera의 orientation을 회전시킬 것이기 때문이다.
+그러면 이 orthogonal basis를 기준으로 앞의 방법을 이용해 새로운 회전을 만들어 적용할 수 있다.
 
-카메라 LookAt은 일반적으로 up 벡터 `U`, look-at 벡터 `L` 로 정의할 수 있고, 여기서 직교 기저 `O` 를 구성하면 다음과 같습니다.
+**1) Camera의 orthogonal basis**
+
+일반적으로 camera의 LookAt은 아래와 같이 up vector와 look at position 두 가지 parameter로 정의한다.
 
 <img src="/assets/projects/rotating-objects/camera-lookat.png" />
 
-$$ O.z = -L $$
-$$ O.y = U $$
-$$ O.x = cross(L, U) $$
+Up vector(빨간색 화살표)는 화면에서 위쪽 방향을 나타내고, look at vector는 camera가 화면 중앙에 무엇을 보여 주는지를 나타낸다.
+이 정의에 따르면 up vector와 look at vector는 서로 수직일 수 있다. 따라서 이제 orthogonal basis를 구할 수 있다.
 
-이 기저를 기준으로 드래그 입력을 해석하면 화면상의 움직임을 카메라 기준 방향으로 변환할 수 있습니다. 그 뒤 angle-axis 회전을 구해 카메라 위치와 up 벡터에 함께 적용하면 오비탈 카메라를 만들 수 있습니다.
+Camera의 orthogonal basis인 vector를 $O(x,y,z)$, up vector를 $U$, look at vector를 $L$이라 정의하자.\
+그러면,
+
+$$
+\begin{aligned}
+O.z &= -L \\
+O.y &= U \\
+O.x &= \operatorname{cross}(L, U)
+\end{aligned}
+$$
+
+화면은 camera를 기준으로 표시되므로 mouse event의 모든 데이터를 camera view 기준의 데이터로 변환해야 한다. 다시 말해 이 orthogonal basis가 기준이 된다. \*(1)
+
+**2) Camera에 회전 적용하기**
+
+앞의 방법에서는 drag event에서 각도와 축을 이용해 회전을 구하는 방법을 알아보았다.
+따라서 같은 방법으로 orthogonal basis를 기준으로 한 새로운 회전을 구할 수 있다. 이제 이 회전을 camera에 적용해 보자.
 
 <img src="/assets/projects/rotating-objects/camera-orbital-rotation.png" />
+
+위 그림을 보면 camera가 새로운 위치로 이동하면서 orientation이 바뀌고 up vector가 갱신되는 것을 알 수 있다.
+LookAt vector도 갱신되는데, 이는 위치만 갱신해도 된다.
+
+Source code는 다음과 같을 것이다.
 
 ```java
 @Override
 public void onDown(MouseEvent e, TransformCamera camera) {
-	// 드래그 시작 시점의 카메라 데이터를 보관한다.
+	// get previous transform data of the camera on click-down
+	// calculating normalized orthogonal basis.
 	prevCameraBasis = camera.getOrthonormalBasisOrientationBase();
 	prevCameraTransform = camera.getTransformData().getCurrentTransformMatrix();
 	prevPosition = camera.getTransformData().getPosition3f();
@@ -101,30 +139,35 @@ public void onDown(MouseEvent e, TransformCamera camera) {
 public void onDrag(MouseEvent e, TransformCamera camera) {
 	Point delta = new Point(e.x - prevX, -(e.y - prevY));
 
-	// 화면상의 드래그를 카메라 기저 기준의 방향으로 변환한다.
+	// *(1) translate mouse data on screen to world space based on camera orthonormal basis.
 	Vector3f dx = new Vector3f(prevCameraBasis[0]).mul(delta.x);
 	Vector3f dy = new Vector3f(prevCameraBasis[1]).mul(delta.y);
 	Vector3f direction = new Vector3f(dx).add(dy);
 
+	// getting angle-axis for rotation same as previous solution.
 	float angle = direction.length();
 	Vector3f rotAxis = new Vector3f(direction).cross(prevPosition).normalize();
 	Quaternionf rotation = new Quaternionf(new AxisAngle4f(angle, rotAxis)).normalize();
 
+	// calculates new transform of the camera matrix by updating position and orientation.
 	Matrix4f transform = TransformData.getOrbitalRotationLookup(prevCameraTransform, zero, rotation);
 	camera.setTransformData(transform);
 }
 
 // TransformData#getOrbitalRotationLookup
 public static Matrix4f getOrbitalRotationLookup(Matrix4f xForm, Vector3f center, Quaternionf rotation) {
+	// gets up vector and position from the matrix.
 	TransformData data = new TransformData(xForm);
 	Vector3f newPosition = data.getPosition3f();
 	Vector4f up = new Vector4f();
 	data.getCurrentTransformMatrix().getColumn(1, up);
 	Vector3f newUpVector = new Vector3f(up.x, up.y, up.z);
 
+	// rotate camera position and up vector
 	newPosition = rotation.transform(newPosition.sub(center));
 	newUpVector = rotation.transform(newUpVector);
 
+	// update look at vector.
 	Matrix4f ret = new Matrix4f();
 	ret.setLookAt(newPosition, center, newUpVector);
 	ret.invert(); // to view matrix
@@ -132,31 +175,47 @@ public static Matrix4f getOrbitalRotationLookup(Matrix4f xForm, Vector3f center,
 }
 ```
 
-이 방식은 사용자에게 깔끔한 턴테이블 조작감을 제공하고, 대상 관찰도 훨씬 자연스럽게 만들어 줍니다.
+마지막으로 첫 번째 방법으로 돌아가서 camera가 움직일 수 있는 경우의 회전을 생각해 보자.
 
 ---
 
-## 3. 이동 가능한 카메라 기준으로 오브젝트를 올바르게 회전시키기
+### 3. 움직일 수 있는 camera의 view를 기준으로 object 회전시키기
 
-첫 번째 방식은 카메라가 고정되어 있다고 가정했기 때문에, 드래그에서 얻은 회전 값이 월드 좌표계 기준으로 해석됩니다. 하지만 카메라 자체가 이미 이동하거나 회전할 수 있다면, 이제 그 회전은 카메라 좌표계로 다시 옮겨 해석해야 합니다.
+고정된 camera view를 기준으로 object를 회전시키는 방법을 알아보았다. 그런데 camera view를 변환할 필요가 있다.
+그래서 camera view가 바뀌더라도 object를 올바르게 회전시키는 방법을 알아보려 한다.
 
-회전은 보통 다음 두 형태로 생각할 수 있습니다.
+앞에서 mouse drag로부터 angle-axis로 구한 회전 데이터는 world coordinate system(WCS)에서의 회전 데이터였다. 그래서 camera의 위치를 $(0, 0, -a)$로 고정했던 것이다. 이 위치는 z축 위에 있으므로 WCS에서의 회전 데이터를 구할 수 있었다. 이제부터 화면에는 object가 WCS가 아닌 CCS를 기준으로 표시되므로 WCS에서의 회전 데이터를 CCS로 변환하려 한다.
 
-- `R = x_w * o` : 월드 좌표계에서 회전 행렬 `x_w` 를 오브젝트 `o` 에 적용
-- `R = o * x_l` : 로컬 좌표계에서 회전 행렬 `x_l` 를 적용
+다음을 다시 생각해 보자.
 
-현재 카메라(또는 view) 변환을 `v` 라고 두면, 카메라가 움직이는 상황에서는 다음처럼 쓸 수 있습니다.
+**1) WCS에서의 회전 $R = x_w * o$** 에서 $x_w$는 WCS에서 회전시키기 위한 rotation matrix이고 $o$는 회전시킬 object이다.
 
-$$ R = x_w * v = v * x_l $$
+**2) WCS에서의 회전 $R = o * x_l$** 에서 $x_l$은 LCS에서 회전시키기 위한 rotation matrix이다.
 
-따라서
+$R = x_w * v$로 정의하자. 여기서 $R$은 회전의 결과 matrix이고 $v$는 camera matrix이다.
+이는 $R$이 CCS를 기준으로 $x_w$만큼 회전한 결과라는 뜻이다. ($v$를 오른쪽에 곱했기 때문이다.)
+물론 camera(view)를 local 회전 공식으로 회전시키면 $x_l$로도 같은 R 값을 얻을 수 있다.
+위의 1)과 2)로부터 같은 R 값을 얻기 위한 $x_l$을 구할 수 있다.
 
-$$ x_v = x_l = v^{-1} * x_w * v $$
+$$
+R = x_w * v = v * x_l
+$$
 
-를 통해 월드 기준 회전을 카메라 기준 회전으로 바꿀 수 있습니다. 이렇게 변환한 뒤 쿼터니언을 추출해 오브젝트에 적용하면, 사용자는 화면 기준 드래그와 일치하는 자연스러운 회전 결과를 얻게 됩니다.
+따라서,
+
+$$
+x_l = v^{-1} * x_w * v
+$$
+
+이제 'local'이 'camera'이므로 $x_l$을 CCS에서의 회전을 나타내는 $x_v$로 표기할 수 있다.\
+따라서 $x_v = v^{-1} * x_w * v$이다.
+
+마지막으로 WCS에서의 회전 공식 $R = x_w * o$를 다시 사용한다.
+(여기에서 LCS에서의 회전을 적용해도 된다.)
 
 ```java
-// 기본 구조는 1번 해법과 같고, 여기서는 cubemap을 회전 대상으로 사용한다.
+// (SAME AS ABOVE SOLUTION 1.)
+// Note that object for rotation is cube map in this code
 @Override
 public void onDown(MouseEvent e, GLPreview preview) {
 	prevOrientation = TypeConverter.FloatArrayToQuaternionf(preview.getCubemap());
@@ -169,20 +228,21 @@ public void onDrag(MouseEvent e, GLPreview preview) {
 	int dx = e.x - prevX;
 	int dy = e.y - prevY;
 	Vector3f delta = new Vector3f(dx, -dy, 0);
-
+	// Sets rotated orientation.
 	float angle = delta.length() / CAM_SENSITIVITY;
 	Vector3f rotAxis = new Vector3f(0, 0, -1).cross(delta).normalize();
 	Matrix4f rotationMat = new Matrix4f().set(new AxisAngle4f(angle, rotAxis));
 
-	// 월드 좌표계 회전을 카메라 좌표계 회전으로 바꾼다.
+	/** ADDED SOLUTION HERE **/
+	// Get x_v from x_w and view matrix.
 	Matrix4f viewMatrix = new Matrix4f().set(mCamera.getViewMatrix());
 	Matrix4f viewMatrixInv = new Matrix4f(viewMatrix).invert();
-	rotationMat = viewMatrixInv.mul(rotationMat).mul(viewMatrix);
-
+	rotationMat = viewMatrixInv.mul(rotationMat).mul(viewMatrix); // x_v
 	Quaternionf rotationCameraBased = new Quaternionf();
 	rotationMat.getUnnormalizedRotation(rotationCameraBased);
+	/** ADDED SOLUTION HERE END **/
 
-	Quaternionf newOrientation = rotationCameraBased.mul(new Quaternionf(prevOrientation));
+	Quaternionf newOrientation = rotationCameraBased.mul(new Quaternionf(prevOrientation)); // x_w * o
 	mPreviewCanvas.setCubemap(TypeConverter.quaternionfToFloatArray(newOrientation));
 	if(!mPreviewCanvas.isDisposed()) {
 		mPreviewCanvas.redraw();
@@ -190,4 +250,6 @@ public void onDrag(MouseEvent e, GLPreview preview) {
 }
 ```
 
-카메라가 자유롭게 움직이는 환경에서도 화면 드래그와 회전 감각이 일치해야 한다면, 결국 이 방식이 가장 실용적입니다.
+Orbital rotation의 결과와 마찬가지로 어떤 camera에서도 mouse drag로 object를 자유롭게 회전시킬 수 있을 것이다.
+
+---

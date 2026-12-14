@@ -7,6 +7,18 @@ html[lang='ko'] body {
   overflow-wrap: break-word;
 }
 
+article .prose .katex-display {
+  margin-block: 0.5em;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Keep both ends of wide equations reachable and leave room for subscripts and superscripts. */
+article .prose .katex-display > .katex {
+  min-width: max-content;
+  padding-block: 0.5em;
+}
+
 @layer utilities {
   .bg-page {
     background-color: var(--aw-color-bg-page);

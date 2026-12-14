@@ -20,8 +20,8 @@ series:
 
 당시에는 지금과 같은 AI 도구가 없었습니다. 개발자가 구글 번역기로 단순히 번역하는 수준으로는 원문의 의도와 기술적 내용을 충분히 담지 못했기에, 내용을 직접 공부하고 해석하며 한국어 번역 작업을 진행했습니다. 아래 세 편은 그 학습과 번역 내역을 자료로 남긴 작업물입니다.
 
-1. [프레임 파이프라이닝](/ko/mali-gpu-1)
-2. [타일 기반 렌더링](/ko/mali-gpu-2)
-3. [Midgard 셰이더 코어](/ko/mali-gpu-3)
+1. [Frame Pipelining](/ko/mali-gpu-1)
+2. [Tile-based Rendering](/ko/mali-gpu-2)
+3. [The Midgard Shader Core](/ko/mali-gpu-3)
 
 이 소개 페이지는 2026년에 새로 구성했으며, 목록에는 1부 발행일인 2018년 7월 10일을 표시합니다.
