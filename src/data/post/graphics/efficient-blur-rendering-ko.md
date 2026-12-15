@@ -1,124 +1,119 @@
 ---
 publishDate: 2020-02-28T20:32:20+03:00
-title: "Efficient blur rendering"
-excerpt: "실시간 blur rendering 알고리즘의 주요 사항 소개"
-author: "Woohyun Kim"
-category: "Graphics"
+title: 'Efficient blur rendering'
+excerpt: 'Gaussian blur를 두 번의 render pass로 나누고, downscaling으로 GPU 연산량을 줄이는 방법.'
+author: 'Woohyun Kim'
+category: 'Graphics'
 tags:
-  - "Gaussian"
-  - "Blur"
-  - "Real-time"
-  - "Rendering"
+  - 'Gaussian'
+  - 'Blur'
+  - 'Real-time'
+  - 'Rendering'
 language: ko
+translatedFrom: en
 translations:
-  ko: "efficient-blur-rendering-ko"
-  en: "efficient-blur-rendering"
+  ko: 'efficient-blur-rendering-ko'
+  en: 'efficient-blur-rendering'
 ---
 
-## 실시간 rendering을 위한 Efficient Blur
+게임이나 영화에서 흔히 보는 blur 효과는 모바일 UI에도 많이 쓰인다. 특히 Apple 제품을 쓰다 보면 어렵지 않게 찾아볼 수 있다.
 
-사용자 경험이 중요한 산업에서는 blur rendering을 다양한 형태로 사용한다.\
-많은 게임과 영화, Mobile platform에서도 blur rendering을 찾아볼 수 있다. 특히 Apple 제품 대부분에서 쉽게 찾아볼 수 있다.\
-그런데 GPU를 이용한 blur rendering은 post processing으로 수행하기에 비용이 크다. 따라서 실시간 rendering을 하는 경우에는 blur를 효율적으로 구현할 필요가 있다.
+그런데 GPU로 처리하더라도 blur는 비용이 큰 post-processing 효과다. 실시간으로 화면을 그려야 한다면 이 비용을 어떻게 줄일 수 있을까?
 
-잘 알려진 blur rendering pass는 다음과 같다.
+## Blur rendering 순서
 
-1. Blur rendering에 사용할 texture 입력
-2. Downscaling한 FBO1(또는 RTT)에 세로/가로 방향으로 blur rendering
-3. FBO1의 color texture를 입력으로 받아 downscaling한 FBO2(또는 RTT)에 가로/세로 방향으로 blur rendering
-4. FBO2를 upscaling (FBO2의 color texture를 결과로 사용)
+일반적인 blur render pass를 살펴보자.
 
-<img src="/assets/img/blur-renderpass.png" />
+1. Blur를 적용할 texture를 입력으로 받는다.
+2. 세로 방향으로 blur를 적용해 크기를 줄인 FBO1에 그린다.
+3. FBO1의 color texture를 읽어 가로 방향으로 blur를 적용하고, 같은 크기의 FBO2에 그린다.
+4. FBO2의 color texture를 원래 크기로 확대한다.
 
-Blur shader는 상당히 단순하다.
+가로 방향을 먼저 처리해도 된다. 여기서는 FBO를 예로 들었지만 다른 방식으로 render-to-texture(RTT)를 구현해도 된다.
+
+<img src="/assets/img/blur-renderpass.png" alt="왼쪽부터 입력 texture, 첫 번째 pass를 거친 FBO1, 두 번째 pass를 거친 FBO2" width="558" height="197" />
+
+Fragment shader는 간단하다. 중심 texel을 한 번 읽고, `uTexelOffset` 방향으로 양쪽에서 같은 거리만큼 떨어진 texel을 하나씩 읽는다.
+
 ```glsl
-   // in fragment shader,
-   void main(void) {
-	// ...
-	vec4 blurColor = texture(sInputTexture, vUv) * uWeights[0];
-		for(int i = 0; i < uBlurRadius; i++) { // note that this uBlurRadius should be determined by CPU with downscaling ratio.
-			blurColor += texture(sInputTexture, vUv + uTexelOffset*float(i)) * uWeights[i];
-			blurColor += texture(sInputTexture, vUv - uTexelOffset*float(i)) * uWeights[i];
-		}
-	// ...
-   }
-
+// Fragment shader
+void main(void) {
+    // ...
+    vec4 blurColor = texture(sInputTexture, vUv) * uWeights[0];
+    // The CPU sets uBlurRadius according to the downscaling ratio.
+    for (int i = 1; i < uBlurRadius; ++i) {
+        vec2 offset = uTexelOffset * float(i);
+        blurColor += texture(sInputTexture, vUv + offset) * uWeights[i];
+        blurColor += texture(sInputTexture, vUv - offset) * uWeights[i];
+    }
+    // ...
+}
 ```
 
-위의 blur rendering pass 사이에 의존성이 있기는 하지만, 기본적으로 성능 면에서 중요한 점은 두 가지이다.
+두 pass 사이에 의존성이 있는데도 이 방법이 효율적인 이유는 두 가지다.
 
-- GPU를 이용해 적은 비용으로 downscaling과 upscaling을 하는 것
-- 수학적 최적화를 바탕으로 세로와 가로 방향의 blur render pass를 분리하는 것
+- GPU에서 texture를 축소하고 다시 확대하는 비용이 비교적 작다.
+- Gaussian kernel은 가로와 세로로 분리해서 계산할 수 있다.
 
-이를 바탕으로 blur를 효율적으로 처리하려면 downscaling ratio와 fragment shader의 for loop 반복 횟수에 따라 blur의 'radius'를 적절히 조절해야 한다.\
-Downscaling과 upscaling은 그 자체로도 blur 효과가 있고, FBO의 크기도 줄여 준다.
+축소했다가 확대하는 것만으로도 어느 정도 blur 효과가 난다. 게다가 FBO가 작아지면 fragment shader를 실행할 횟수도 줄어든다.
 
-Downscaling을 많이 할수록 blur 효과가 커지고,\
-color buffer의 크기가 작을수록 fragment stage에서의 비용이 줄어든다.
+## Blur radius와 downscaling
 
----
+Blur radius가 커지면 그만큼 주변 texel을 더 읽어야 하므로 shader의 반복 횟수가 늘어난다. 그런데 radius가 아무리 크더라도 그만큼 전부 반복해야 할까?
 
-## Essential Features
+앞에서 본 것처럼 downscaling으로도 blur 효과를 얻을 수 있다. 따라서 반복 횟수를 늘리기에 앞서 어디까지 해상도를 낮출 수 있는지 살펴보자. Radius를 바꿔 가며 적당한 비율을 찾을 수도 있고, kernel 함수와 downscaling ratio의 관계를 이용해 계산할 수도 있다.
 
-### Downscaling한 buffer를 이용한 texture fetch 연산 감소
+Gaussian kernel을 사용했을 때는 FHD 화면 기준으로 fragment shader에서 4~32회 정도의 texture sampling으로도 다양한 radius에서 잘 동작했다. 입력한 radius가 크다고 해서 항상 sampling 횟수가 많아지는 것은 아니다. 실제 횟수는 축소한 뒤의 kernel 크기에 따라 달라진다.
 
-수학적으로 보면 blur shader의 for loop 반복 횟수는 blur radius에 따라 늘어나야 한다.\
-즉, 입력한 radius가 클수록 GPU 비용이 증가한다는 것이다.\
-그렇다고 GPU가 아주 큰 radius만큼 반복 연산을 할 필요는 없다. 큰 radius는 downscaling으로도 처리할 수 있다.
+나는 해상도를 줄인 비율만큼 radius도 줄이고, 그 값으로 Gaussian kernel의 $\sigma$를 계산했다. 아래 예제에서 `maxIteration`을 32로 두면 저장할 가중치는 최대 32개다.
 
-따라서 가장 중요한 것은 반복 횟수를 늘리기보다 가능한 한 많이 downscaling하는 것이다.\
-이러한 tuning은 radius를 바꿔 가며 경험적으로 할 수도 있고, downscaling ratio와 kernel 함수 사이의 수학적 관계를 이용할 수도 있다.
+앞의 shader에는 `mWeights`에 저장한 가중치 수를 `uBlurRadius`로 넘긴다. 이 값이 $n$이면 중심에서 한 번, 양쪽에서 각각 $n-1$번씩 읽으므로 한 번의 pass에서 fragment당 texture fetch 횟수는 $2n-1$이다.
 
-Gaussian kernel을 사용했을 때 FHD 화면 기준으로 fragment shader에서 4~32회의 texture sampling만으로도 다양한 범위의 radius에서 잘 동작했다.\
-Radius가 크다고 해서 sampling 횟수가 항상 많은 것은 아니다. Sampling 횟수는 kernel 계산에 따라 결정된다.\
-나는 Gaussian kernel의 sigma를 계산할 때와 downsampling ratio를 정할 때 'radius'를 같은 비율로 사용했다.
+```java
+// CPU pseudocode. Both radius and maxIteration are positive.
+void determineKernel(float radius, int maxIteration) {
+    mDownscaleRatio = 1;
+    while (radius > maxIteration) {
+        mDownscaleRatio *= 2;
+        radius *= 0.5f;
+    }
+    mGaussianRadius = radius;
+    setGaussianKernel();
+}
 
-```cpp
-  void determineKernel(float radius, int maxIteration = 32) {
-    // make proper downscaling ratio & radius like this;
-	while(radius < maxIteration) {
-		mDownscaleRatio *= 2.0;
-		radius *= 0.5;
-	}
-	mGaussianRadius = radius;
-	setGaussianKernels();
-  }
+void setGaussianKernel() {
+    final double s = mGaussianRadius / Math.sqrt(2.0 * Math.log(255.0));
+    final double c1 = 1.0 / (Math.sqrt(2.0 * Math.PI) * s);
+    final double c2 = -1.0 / (2.0 * s * s);
 
-  void setGaussianKernel() {
-	final float s = mGaussianRadius / Math.sqrt(2.0f * Math.log(255.0f));
-	final float c1 = 1.0f / (Math.sqrt(2.0f * PI) * s);
-	final float c2 = -1.0f / (2.0f * s * s);
-
-	float sum = 0.0f;
-	for(int i = 0; i < mGaussianRadius; i++) {
-		mWeights[i] = c1 * Math.pow(e, i*i*c2);
-		sum += (i == 0 ? mWeights[i] : 2.0f * mWeights[i]);
-	}
-
-	for(int i = 0; i < mGaussianRadius; i++)
-		mWeights[i] /= sum; // normalization
-  }
+    int count = (int) Math.ceil(mGaussianRadius);
+    double sum = 0.0;
+    for (int i = 0; i < count; ++i) {
+        mWeights[i] = (float) (c1 * Math.exp(i * i * c2));
+        sum += (i == 0 ? mWeights[i] : 2.0 * mWeights[i]);
+    }
+    for (int i = 0; i < count; ++i) {
+        mWeights[i] /= sum;
+    }
+}
 ```
 
-#### Input texture의 Mipmapping
+## Input texture의 mipmap
 
-첫 번째 blur render pass에서 visual artifact를 없애려면 input texture에 trilinear filtering을 해야 한다. Downscaling한 buffer에 rendering하기 때문이다.\
-다시 말해 input texture의 MIN_FILTER는 LINEAR_MIPMAP_LINEAR여야 한다.\
-이때 input texture에 대한 GPU 작업이 끝난 뒤에야 mipmap을 제대로 생성할 수 있다는 점에 주의하자.\
-Trilinear filtering을 하지 않으면 aliasing과 같은 visual artifact가 나타날 수 있다.
+첫 번째 pass에서는 원본 texture를 작은 buffer에 그린다. 이때 aliasing이 생길 수 있으므로 input texture에 trilinear filtering을 적용한다.
 
-#### 선택 사항 — Weighted arithmetic mean을 이용해 texel 건너뛰기
+Input texture에 그리는 작업이 끝난 뒤 mipmap을 생성하고, `MIN_FILTER`를 `LINEAR_MIPMAP_LINEAR`로 설정한다.
 
-Blur fragment shader는 보통 input texture의 모든 texel을 fetch한다.\
-Blur rendering의 interface를 좀 더 직관적으로 만들기 위해 'radius'를 pixel 단위로 정의할 수 있다.\
-그리고 모든 texel을 fetch함으로써 blur 효과의 품질을 보장한다.\
-그런데 성능을 높이기 위해 weighted arithmetic mean을 이용해 일부 texel을 건너뛸 수도 있다.\
-Aliasing이 생길 수 있지만 반복 횟수를 절반으로 줄일 수 있다.
+## Weighted arithmetic mean을 이용한 sampling
 
-#### 화면 가장자리의 visual artifact 처리
+Radius를 pixel 단위로 지정하면 blur가 어디까지 적용될지 짐작하기 쉽다. 앞의 shader는 이 범위 안에서 texel을 하나씩 읽었다.
 
-화면 가장자리의 fragment에서는 texel이 부족해 visual artifact가 나타날 수 있다. 일반적인 경우에는 MIRRORED_REPEAT가 해결책이 될 수 있다.
+그런데 인접한 두 texel의 가중치를 알고 있다면, 그 비율에 맞춰 두 texel 사이를 한 번만 읽어도 된다. Linear filtering으로 두 값의 가중평균을 구하고 여기에 두 가중치의 합을 곱하면 된다. 이렇게 하면 반복 횟수를 절반 가까이 줄일 수 있다. 다만 texel을 건너뛸 때는 aliasing이 생기지 않는지 확인해야 한다.
 
-## 결론 — 성능과 품질의 trade-off
+## 화면 가장자리 처리
 
-성능과 품질 사이의 이 trade-off를 이해하지 못하면 만족스러운 해결책을 얻기 어려울 것이다.
+화면 가장자리에서는 kernel의 일부가 texture 밖으로 나간다. 이때는 대개 `MIRRORED_REPEAT`를 사용하면 가장자리에 생기는 artifact를 줄일 수 있다.
+
+## 성능과 품질의 trade-off
+
+성능과 품질 사이의 trade-off를 이해하지 못하면 만족스러운 결과를 얻기 어렵다.

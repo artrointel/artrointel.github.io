@@ -7,24 +7,27 @@ import { getPermalink } from '~/utils/permalinks';
 interface Props {
   post: Post;
   locale?: Locale;
+  compact?: boolean;
 }
 
-const { post, locale } = Astro.props;
+const { post, locale, compact } = Astro.props;
 const children = post.seriesChildren ?? [];
-const isKorean = (post.language ?? locale) === 'ko';
+const isKorean = (locale ?? post.language) === 'ko';
 const linkFor = (child: Post) =>
   locale ? `/${child.language ?? locale}/${child.permalink}` : getPermalink(child.permalink, 'post');
 ---
 
 {
   children.length > 0 && (
-    <nav class="series-children" aria-label={isKorean ? '시리즈 세부 글' : 'Series chapters'}>
-      <p class="series-children__label">{isKorean ? `연재 ${children.length}편` : `${children.length} chapters`}</p>
+    <nav class:list={['series-children', { compact }]} aria-label={isKorean ? '시리즈 세부 글' : 'Series chapters'}>
+      <p class:list={['series-children__label', { 'sr-only': compact }]}>
+        {isKorean ? `연재 ${children.length}편` : `${children.length} chapters`}
+      </p>
       <ol>
         {children.map((child) => (
           <li>
             <span class="series-children__number" aria-hidden="true">
-              {child.series?.order}.
+              {compact ? String(child.series?.order).padStart(2, '0') : child.series?.order + '.'}
             </span>
             {APP_BLOG.post.isEnabled ? (
               <a href={linkFor(child)}>{child.series?.title ?? child.title}</a>
@@ -91,5 +94,43 @@ const linkFor = (child: Post) =>
     border-radius: 0.125rem;
     outline: 2px solid var(--aw-color-primary);
     outline-offset: 3px;
+  }
+
+  .compact {
+    padding: 0;
+    margin: 0.85rem 0 0;
+    border: none;
+  }
+  .compact .series-children__number {
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding-block: 0.15rem;
+  }
+  .compact ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem 1.25rem;
+  }
+  .compact li + li {
+    margin: 0;
+  }
+  .compact a {
+    font-weight: 500;
+  }
+  .compact a:hover {
+    color: var(--accent);
+  }
+  @media (max-width: 700px) {
+    .compact ol {
+      display: grid;
+      gap: 0.25rem;
+    }
+    .compact li {
+      align-items: center;
+    }
+    .compact a {
+      padding-block: 0.2rem;
+    }
   }
 </style>

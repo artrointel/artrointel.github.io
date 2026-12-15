@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 216" width="360" height="216" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#151c67"/><stop offset=".58" stop-color="#8850e2"/><stop offset="1" stop-color="#fa85a6"/></linearGradient>
+    <linearGradient id="peach" x2=".45" y2="1"><stop stop-color="#fff1be"/><stop offset=".48" stop-color="#ff9975"/><stop offset="1" stop-color="#ff4855"/></linearGradient>
+    <pattern width="34" height="34" patternUnits="userSpaceOnUse" id="dots"><circle r="2" cx="17" cy="17" fill="#f6dffd"/></pattern>
+    <g id="scene">
+      <rect x="-50" y="-50" width="460" height="316" fill="url(#sky)"/>
+      <rect width="360" height="216" fill="url(#dots)" opacity=".42"/>
+      <circle cx="181" cy="98" r="78" fill="url(#peach)"/>
+      <circle cx="49" cy="68" r="17" fill="#ffe6c4"/>
+      <path d="M-50 240V99Q64 67 170 143T425 85V260Z" fill="#372699"/>
+      <path d="M-50 208Q38 113 116 154T241 174T395 108V280H-50Z" fill="#8b82ff"/>
+      <path d="M-30 218Q70 222 143 184T386 175V280H-30Z" fill="#151455"/>
+      <circle cx="101" cy="158" r="9" fill="#ffae9c"/>
+    </g>
+    <clipPath id="right"><path d="M180 0H360V216H180z"/></clipPath>
+    <filter id="blur"><feGaussianBlur stdDeviation="12"/></filter>
+  </defs>
+  <rect width="360" height="216" fill="#452895"/>
+  <use href="#scene"/>
+  <g clip-path="url(#right)">
+    <use href="#scene" filter="url(#blur)"/>
+  </g>
+  <path d="M180 0V216" stroke="white" opacity=".9" stroke-width="2"/>
+  <circle cx="180" cy="108" r="14" fill="#fff"/>
+  <path d="M176 104l-4 4 4 4m8-8 4 4-4 4" stroke="#453274" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

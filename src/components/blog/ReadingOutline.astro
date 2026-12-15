@@ -1,0 +1,143 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Post } from '~/types';
+import type { Locale } from '~/i18n';
+
+interface Props {
+  headings: NonNullable<Post['headings']>;
+  locale: Locale;
+}
+const { headings, locale } = Astro.props;
+const label = locale === 'ko' ? '이 글의 목차' : 'On this page';
+const firstLevel = Math.min(...headings.map(({ depth }) => depth));
+---
+
+<reading-outline>
+  <details>
+    <summary>{label}<Icon name="tabler:chevron-down" width={17} height={17} /></summary>
+    <nav aria-label={label}>
+      {
+        headings.map(({ depth, slug, text }) => (
+          <a href={'#' + slug} class:list={{ sub: depth > firstLevel }}>
+            {text}
+          </a>
+        ))
+      }
+    </nav>
+  </details>
+</reading-outline>
+
+<style>
+  reading-outline {
+    display: block;
+    align-self: start;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    color: var(--secondary);
+  }
+  summary {
+    display: flex;
+    list-style: none;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 0.65rem;
+    color: var(--aw-color-text-default);
+    font-weight: 650;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] svg {
+    transform: rotate(180deg);
+  }
+  nav {
+    padding-block: 0.3rem;
+    overflow-wrap: anywhere;
+  }
+  nav a {
+    display: block;
+    border-left: 2px solid var(--rule);
+    padding: 0.38rem 0.2rem 0.38rem 0.95rem;
+    text-decoration: none;
+  }
+  nav .sub {
+    padding-left: 1.8rem;
+    font-size: 0.825rem;
+  }
+  nav a:is(:hover, :focus-visible, [aria-current]) {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+  @media (min-width: 1060px) {
+    reading-outline {
+      position: sticky;
+      top: 6.5rem;
+      grid-column: 2;
+      grid-row: 1;
+      max-height: calc(100vh - 9rem);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+  }
+  @media (max-width: 1059px) {
+    reading-outline {
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    summary {
+      padding-block: 0.95rem;
+    }
+    nav {
+      padding: 0 0 1rem;
+    }
+    nav a {
+      padding-block: 0.55rem;
+    }
+  }
+</style>
+
+<script>
+  class ReadingOutline extends HTMLElement {
+    connectedCallback() {
+      this.listeners = new AbortController();
+      const details = this.querySelector('details')!;
+      const links = Array.from(this.querySelectorAll<HTMLAnchorElement>('nav a'));
+      const sections = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+      const desktop = window.matchMedia('(min-width: 1060px)');
+      const layout = () => {
+        details.open = desktop.matches;
+      };
+      layout();
+      desktop.addEventListener('change', layout, { signal: this.listeners.signal });
+      let current = -1;
+      const highlight = () => {
+        let index = 0;
+        for (const [i, el] of sections.entries()) {
+          if (el && el.getBoundingClientRect().top <= 135) index = i;
+        }
+        if (index === current) return;
+        links[current]?.removeAttribute('aria-current');
+        links[index].setAttribute('aria-current', 'location');
+        current = index;
+      };
+      highlight();
+      window.addEventListener('scroll', highlight, { passive: true, signal: this.listeners.signal });
+      for (const link of links) {
+        link.addEventListener(
+          'click',
+          () => {
+            if (!desktop.matches) details.open = false;
+          },
+          { signal: this.listeners.signal }
+        );
+      }
+    }
+    private listeners!: AbortController;
+    disconnectedCallback() {
+      this.listeners.abort();
+    }
+  }
+  customElements.define('reading-outline', ReadingOutline);
+</script>

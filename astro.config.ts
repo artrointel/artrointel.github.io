@@ -15,7 +15,11 @@ import rehypeKatex from 'rehype-katex';
 
 import astrowind from './vendor/integration';
 
-import { responsiveTablesRehypePlugin, lazyImagesRehypePlugin } from './src/utils/frontmatter';
+import {
+  archivedMaliRehypePlugin,
+  responsiveTablesRehypePlugin,
+  lazyImagesRehypePlugin,
+} from './src/utils/frontmatter';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -79,7 +83,7 @@ export default defineConfig({
 
   markdown: {
     remarkPlugins: [remarkMath],
-    rehypePlugins: [rehypeKatex, responsiveTablesRehypePlugin, lazyImagesRehypePlugin],
+    rehypePlugins: [rehypeKatex, archivedMaliRehypePlugin, responsiveTablesRehypePlugin, lazyImagesRehypePlugin],
   },
 
   vite: {

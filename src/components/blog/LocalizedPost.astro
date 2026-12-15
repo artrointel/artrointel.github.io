@@ -20,8 +20,8 @@ const { post, locale } = Astro.props;
 const url = getCanonical(`/${locale}/${post.permalink}`);
 const image = (await findImage(post.image)) as ImageMetadata | string | undefined;
 const alternatePaths = {
-  en: post.translations?.en ? `/en/${post.translations.en}` : '/en/blog',
-  ko: post.translations?.ko ? `/ko/${post.translations.ko}` : '/ko/blog',
+  en: post.translations?.en ? `/en/${post.translations.en}` : locale === 'en' ? '/en/' + post.permalink : '/en/blog',
+  ko: post.translations?.ko ? `/ko/${post.translations.ko}` : locale === 'ko' ? '/ko/' + post.permalink : '/ko/blog',
 };
 
 const metadata = merge(

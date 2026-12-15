@@ -1,0 +1,208 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Locale } from '~/i18n';
+
+interface Props {
+  locale: Locale;
+}
+const ko = Astro.props.locale === 'ko';
+---
+
+<article-tools
+  data-copied={ko ? '복사 완료' : 'Copied'}
+  data-failed={ko ? '코드를 선택했습니다. 직접 복사해 주세요.' : 'Code selected. Copy it manually.'}
+>
+  <template>
+    <div class="snippet-bar">
+      <span></span>
+      <button type="button">
+        <Icon name="tabler:copy" width={16} height={16} />
+        <span aria-live="polite">{ko ? '코드 복사' : 'Copy code'}</span>
+      </button>
+    </div>
+  </template>
+  <dialog aria-label={ko ? '그림 크게 보기' : 'Enlarged image'}>
+    <form method="dialog">
+      <button type="button" aria-pressed="false" aria-label={ko ? '두 배 확대' : 'Double size'}>2×</button>
+      <button aria-label={ko ? '닫기' : 'Close'}><Icon name="tabler:x" width={22} height={22} /></button>
+    </form>
+    <figure></figure>
+  </dialog>
+</article-tools>
+
+<script>
+  class ArticleTools extends HTMLElement {
+    connectedCallback() {
+      const body = document.querySelector('.post-body');
+      if (!body || body.hasAttribute('data-enhanced')) return;
+      body.setAttribute('data-enhanced', '');
+      const template = this.querySelector('template')!;
+      for (const pre of body.querySelectorAll<HTMLPreElement>('pre[data-language]')) {
+        const code = pre.querySelector('code');
+        if (!code || pre.dataset.language === 'plaintext') continue;
+        const bar = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        bar.firstElementChild!.textContent = pre.dataset.language ?? '';
+        const button = bar.querySelector('button')!;
+        const label = button.querySelector('span')!;
+        const original = label.textContent;
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(code.textContent || '');
+            label.textContent = this.dataset.copied ?? original;
+          } catch {
+            const range = document.createRange();
+            range.selectNodeContents(code);
+            const selection = window.getSelection();
+            selection?.removeAllRanges();
+            selection?.addRange(range);
+            label.textContent = this.dataset.failed ?? original;
+          }
+          window.setTimeout(() => {
+            label.textContent = original;
+          }, 2200);
+        });
+        pre.before(bar);
+      }
+
+      const dialog = this.querySelector('dialog')!;
+      const figure = dialog.querySelector('figure')!;
+      const zoom = dialog.querySelector('button[aria-pressed]')!;
+      zoom.addEventListener('click', () => {
+        const enlarged = zoom.getAttribute('aria-pressed') !== 'true';
+        zoom.setAttribute('aria-pressed', String(enlarged));
+        if (enlarged) figure.tabIndex = 0;
+        else figure.removeAttribute('tabindex');
+        figure.scrollTo((figure.scrollWidth - figure.clientWidth) / 2, (figure.scrollHeight - figure.clientHeight) / 2);
+      });
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog || event.target === figure) dialog.close();
+      });
+      dialog.addEventListener('close', () => {
+        zoom.setAttribute('aria-pressed', 'false');
+        figure.removeAttribute('tabindex');
+        figure.replaceChildren();
+      });
+      for (const img of body.querySelectorAll('img')) {
+        let link = img.closest('a');
+        if (link && link.href !== img.src) continue;
+        if (!link) {
+          link = document.createElement('a');
+          link.href = img.src;
+          img.replaceWith(link);
+          link.append(img);
+        }
+        link.classList.add('expand-figure');
+        link.setAttribute('aria-haspopup', 'dialog');
+        link.addEventListener('click', (event) => {
+          if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+          event.preventDefault();
+          const image = new Image();
+          image.src = img.currentSrc || img.src;
+          image.alt = img.alt;
+          figure.replaceChildren(image);
+          dialog.showModal();
+        });
+      }
+    }
+  }
+  customElements.define('article-tools', ArticleTools);
+</script>
+
+<style>
+  article-tools {
+    display: contents;
+  }
+  .snippet-bar,
+  .snippet-bar button {
+    display: flex;
+    align-items: center;
+  }
+  .snippet-bar {
+    background: #1a212c;
+    color: #ccd8ea;
+    border-radius: 0.65rem 0.65rem 0 0;
+    font-size: 0.78rem;
+    margin-top: 1.6rem;
+    min-height: 2.75rem;
+    justify-content: space-between;
+    padding: 0 0.75rem 0 1.25rem;
+    gap: 0.75rem;
+  }
+  .snippet-bar > span {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .snippet-bar button {
+    gap: 0.4rem;
+    padding: 0.55rem;
+    border-radius: 0.25rem;
+  }
+  .snippet-bar button:hover {
+    background-color: #364154;
+    color: white;
+  }
+  .snippet-bar + :global(pre) {
+    margin-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  :global(.expand-figure) {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    cursor: zoom-in;
+  }
+  dialog {
+    padding: 0;
+    background: transparent;
+    max-width: 96vw;
+    max-height: 96dvh;
+    margin: auto;
+    overflow: auto;
+  }
+  dialog::backdrop {
+    background: rgb(3 9 24 / 88%);
+  }
+  :global(html:has(article-tools dialog[open])) {
+    overflow: hidden;
+  }
+  form {
+    display: flex;
+    justify-content: end;
+    gap: 0.65rem;
+    padding: 0.25rem;
+  }
+  form button {
+    padding: 0.55rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border-radius: 0.45rem;
+    color: white;
+  }
+  form button[aria-pressed='true'] {
+    color: #111a33;
+    background-color: white;
+  }
+  form button:focus-visible,
+  figure:focus-visible {
+    outline: 2px solid white;
+  }
+  figure {
+    width: min(94vw, 1100px);
+    max-height: calc(94dvh - 4rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  figure :global(img) {
+    width: 100%;
+    max-width: none;
+    max-height: calc(94dvh - 4rem);
+    object-fit: contain;
+  }
+  figure[tabindex] :global(img) {
+    width: 200%;
+    max-height: none;
+  }
+</style>

@@ -31,6 +31,7 @@ export interface Post {
   author?: string;
   /**  */
   language?: 'ko' | 'en';
+  translatedFrom?: 'ko' | 'en';
   /**  */
   translations?: PostTranslations;
   /** Languages with an available, visible version of this article. */
@@ -51,6 +52,7 @@ export interface Post {
   draft?: boolean;
 
   /**  */
+  headings?: { depth: number; slug: string; text: string }[];
   Content?: AstroComponentFactory;
   content?: string;
 }

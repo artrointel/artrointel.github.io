@@ -1,118 +1,94 @@
 ---
 publishDate: 2020-03-03T13:32:20+03:00
-title: "Android View blur with windows"
-excerpt: "Implementation of Blur in view with background windows"
-author: "Woohyun Kim"
-category: "Android"
+title: 'Android View blur with windows'
+excerpt: 'How can a View on Android P use a blurred image of the windows behind it?'
+author: 'Woohyun Kim'
+category: 'Android'
 tags:
-  - "Android"
-  - "View"
-  - "Gaussian"
-  - "Blur"
-  - "Window"
-  - "Runtime"
+  - 'Android'
+  - 'View'
+  - 'Gaussian'
+  - 'Blur'
+  - 'Window'
+  - 'Runtime'
 language: en
 translations:
-  ko: "android-blur-view-within-multi-windows-ko"
-  en: "android-blur-view-within-multi-windows"
+  ko: 'android-blur-view-within-multi-windows-ko'
+  en: 'android-blur-view-within-multi-windows'
 ---
 
-## Blurred View with background windows
+The blur effects below were common on Windows, iOS and Ubuntu. They were hard to find on Android P.
 
-We can observe blur rendering with many platforms. MS Windows, Apple's IOS and also Ubuntu except Android OS.
+|                                     Windows                                     |                                 iOS                                  |                                    Ubuntu                                     |
+| :-----------------------------------------------------------------------------: | :------------------------------------------------------------------: | :---------------------------------------------------------------------------: |
+| [![Blur in Windows 10](/assets/img/blur-win10.png)](/assets/img/blur-win10.png) | [![Blur in iOS](/assets/img/blur-ios.png)](/assets/img/blur-ios.png) | [![Blur in Ubuntu](/assets/img/blur-ubuntu.png)](/assets/img/blur-ubuntu.png) |
 
-| Windows | IOS | Ubuntu |
-|:-------:|:---:|:------:|
-| [![](/assets/img/blur-win10.png)](/assets/img/blur-win10.png) | [![](/assets/img/blur-ios.png)](/assets/img/blur-ios.png) | [![](/assets/img/blur-ubuntu.png)](/assets/img/blur-ubuntu.png) |
+Blur can make an interface look more appealing. It can also make the content harder to read. The blur radius, the way the layers blend, and the color and amount of dimming all affect the result.
 
-Blur rendering is very common in graphics, and it gives the platform a nice look and feel. (*Sometimes, this blur rendering could make less visibility of the contents.*)\
-This blur rendering can have some parameters to improve visual effect for user experience, blur radius, blend, dim color and level et al.
+Each of these systems draws the screen a little differently, but they all use windows and views.
 
-Most of the platform seems that they're supporting customized-rendering anyway.\
-All those platform have a common display system with 'window' and 'view'.
+## Windows and views
 
-#### 1. A system of the 'Window', multiple independent windows to be displayed.
+### Independent windows
 
-- There is a window stack to display the screen, and they're composited synthesized in order by a 'Composer' system process.
-- Each window normally would be per-processed. it means that they have an independent security zone in general.
+Several windows can overlap on screen. A system process called the compositor combines them in stacking order.
 
-For example, a bank application with a window shall not be screen-captured by external anonymous processes.
+Different processes can draw different windows. One process can’t freely read the contents of another process’s window. For example, an arbitrary process shouldn’t be able to capture the screen of a banking app.
 
-#### 2. A system of the Hierarchy 'View' within a window.
+### Views within a window
 
-A window rendered by its process can have a view hierarchy. those view objects are rendered by a local render thread in the process.\
-The render thread will draw all of views in hierarchy tree to a buffer, and it becomes a window.
+A window can contain a hierarchy of views. A render thread in the window’s process draws these views into a buffer. The contents of that buffer are what we see in the window.
 
-In this mechanism, Every window does not need to know its 'view' tree each other, of course.
+No window needs to know anything about another window’s view hierarchy.
 
----
+## What’s behind the buttons in iOS?
 
-## View blur rendering with background windows in IOS
+Look at the background of the buttons in these two examples.
 
-Let's take a look at these examples in IOS.
+|                                      iOS wallpaper settings                                       |                                                  Safari                                                   |
+| :-----------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------: |
+| [![Wallpaper options over a photo](/assets/img/blur-ios-view.png)](/assets/img/blur-ios-view.png) | [![Request Desktop Site over a web page](/assets/img/blur-ios-view2.png)](/assets/img/blur-ios-view2.png) |
 
-| IOS Sample 1 | IOS Sample 2 |
-|:-------:|:---:|
-| [![](/assets/img/blur-ios-view.png)](/assets/img/blur-ios-view.png) | [![](/assets/img/blur-ios-view2.png)](/assets/img/blur-ios-view2.png) |
+Suppose one process draws the window containing the buttons and another draws the window underneath. The process drawing the buttons can’t read the contents of the window behind it. Yet each button shows a blurred image of just the area behind it.
 
-We can suppose there are the background windows behind the buttons.\
-Top of the window showing those blurred view buttons should be rendered by a process independent of the background windows.\
-Despite of this fact, background of the view takes partially blurred texture.
+How could we do that?
 
-Then how can it be done ?
+## Rendering on Android
 
----
+On Android, the app draws the views in a window using `RenderThread`. A system process called `SurfaceFlinger` coordinates the composition of the windows with VSync.
 
-## Rendering system in Android OS
+<img src="/assets/img/android-graphics-pipeline.png" alt="Buffers passing from each process through BufferQueue to SurfaceFlinger and Hardware Composer" width="601" height="334" />
 
-Android OS has a window and view system similar as the above description.
-Every view in hierarchy with a window process is drawn by a 'RenderThread' invoked by its process.
-Those windows are stacked and merged by 'SurfaceFlinger' system process at a time with a hardware signal called by 'vsync', which is a compositor of windows.
+Each process draws its views and submits the result to SurfaceFlinger through a Surface. SurfaceFlinger composes the windows in stacking order, and the result goes to the display driver.
 
-<img src="/assets/img/android-graphics-pipeline.png" />
+## Using the windows behind a View
 
-Hence, Each process renders all the views and delivers the result as a window(Surface) to the SurfaceFlinger.
-The SurfaceFlinger will composite the window stacks to display screen.
-This final display screen buffer will be delivered to display driver.
+From inside one window we can’t get the rendered contents of the windows behind it. The compositor, however, processes the windows in z-order. That gives us a point at which we can blur the windows underneath.
 
----
+The compositor needs a way to render the blur. Android’s composition engine isn’t fully abstracted, but we can extend it to support blur.
 
-### Background windows projection on a view
+### Sharing the blurred buffer
 
-Under the constraints in window/view systems, we cannot get background rendering in a specific window.
-To make it possible, you'll have to do blur rendering in the compositer level during the z-ordered stacking and compositing operations.
-It means that the compositer should have a support like 'Abstract Composition engine' for the blur rendering.
+Suppose an app needs a blurred background for a View. It could ask the compositor to “blur the windows behind mine.”
 
-Fortunately, Android OS have the composition engine, though it is not perfect as an abstract composition engine.
-It means that you can make it possible to get a blur-supported compositer.
+At composition time, the compositor renders the blur from the windows behind the requesting window. Now it needs to pass the result back to the app.
 
-### Request blurred texture buffer sharing function to the Compositer by an application process
+The system can share the buffer without copying it. The app gets access to the buffer through a file descriptor, and `RenderThread` can use it as the background texture for the View.
 
-A window process whose want to have a blurred background on its views, it could request "do blur rendering on my behind windows" to the compositer.
-Then, the Compositer accepts the blur request and renders by the engine with behind windows on Compositing timing.
-This rendered buffer should be shared to the requested process in platform level as zero-copied buffer.
-The window process will be able to get the file descriptor as blurred raw data in system level.
-Finally, The RenderThread can use the shared blur buffer as a background texture in system level.
+## One frame of latency
 
-#### Limitation: 1 Frame latency
+There’s a timing issue here. **When can the app use the result?**
 
-With the above mechanism, there is an important issue that we have to keep in mind about frame sequences.
+<img src="/assets/img/android-graphics-pipeline-n-1.png" alt="The app requests a blur in frame 56 and acquires the result in frame 57" width="625" height="290" />
 
-<img src="/assets/img/android-graphics-pipeline-n-1.png" />
+If the app requests a blur while drawing frame $N-1$, SurfaceFlinger renders the blur when it composes that frame. The app can use the result on its next draw call, in frame $N$. In the diagram, the app requests the blur in frame 56 and uses it in frame 57.
 
-If you request to use blurred background on views at N-1 frame rendering,
-The Compositor(SurfaceFlinger) will do composite all the windows by the blur compositor engine at the N-1 frame, too.
-Thus, the process will use the blurred 'N-1 buffer' at the next new draw call, but it is actually N's frame rendering.
+I think one frame of latency is acceptable here. The difference between two consecutive blurred backgrounds is hard to see, and most users are unlikely to notice the delay itself.
 
-I want to say it's okay with the 1 frame latency. that's because it is very hard to be recognized for most users.
-Not only the difference of blurred textures between two sequence is unrecognizable, but also it's hard to recognize difference of 1 frame latency.
-
-Furthermore, This 1-frame latency issue can be observed in other platforms, too!
-You can make this issue using windows 10 os. Take a screen-shot by pressing 'Print Screen' key opening and closing your Notification Center.
+You can see the same effect on other platforms. On Windows 10, try pressing `Print Screen` while opening or closing the Action Center.
 
 ---
 
-With my working experience for this blur implementation in Android P OS, it resulted like the other platforms.
-And it increased power consumption due to blur rendering operations.
+When I implemented this on Android P, the result looked much like it did on the other platforms. The extra rendering also increased power consumption.
 
-Hence, You'll have to consider the trade-off of power consumption and the Aesthetic effect.
+That leaves a trade-off between power consumption and the visual effect.

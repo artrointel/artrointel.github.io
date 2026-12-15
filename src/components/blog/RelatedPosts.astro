@@ -1,34 +1,85 @@
 ---
 import { APP_BLOG } from 'astrowind:config';
-
 import { getRelatedPosts } from '~/utils/blog';
-import BlogHighlightedPosts from '../widgets/BlogHighlightedPosts.astro';
+import PostCover from './PostCover.astro';
+import { getPermalink } from '~/utils/permalinks';
 import type { Post } from '~/types';
-import { getBlogPermalink } from '~/utils/permalinks';
 import type { Locale } from '~/i18n';
 
 export interface Props {
   post: Post;
   locale?: Locale;
 }
-
 const { post, locale } = Astro.props;
-
-const relatedPosts = post.tags ? await getRelatedPosts(post, 4, locale) : [];
+const language = locale ?? post.language ?? 'en';
+const relatedPosts = APP_BLOG.isRelatedPostsEnabled ? await getRelatedPosts(post, 3, language) : [];
 ---
 
 {
-  APP_BLOG.isRelatedPostsEnabled ? (
-    <BlogHighlightedPosts
-      classes={{
-        container:
-          'pt-0 lg:pt-0 md:pt-0 intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade',
-      }}
-      title={locale === 'ko' ? '관련 글' : 'Related Posts'}
-      linkText={locale === 'ko' ? '모든 글 보기' : 'View All Posts'}
-      linkUrl={locale ? `/${locale}/blog` : getBlogPermalink()}
-      postIds={relatedPosts.map((post) => post.id)}
-      locale={locale}
-    />
-  ) : null
+  relatedPosts.length > 0 && (
+    <section class="related" aria-labelledby="related-title">
+      <h2 id="related-title">{language === 'ko' ? '관련 글' : 'Related articles'}</h2>
+      <ul>
+        {relatedPosts.map((entry) => (
+          <li>
+            <a
+              href={locale ? `/${entry.language ?? locale}/${entry.permalink}` : getPermalink(entry.permalink, 'post')}
+              lang={entry.language}
+            >
+              <PostCover post={entry} />
+              {entry.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }
+
+<style>
+  .related {
+    padding: 0 1.25rem 4rem;
+    margin-inline: auto;
+    max-width: 48rem;
+  }
+  h2 {
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-bottom: 1.25rem;
+  }
+  ul {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    font-weight: 630;
+    line-height: 1.4;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+  }
+  a :global(img) {
+    width: 100%;
+    aspect-ratio: 5/3;
+    object-fit: cover;
+    border-radius: 0.55rem;
+  }
+  @media (max-width: 680px) {
+    ul {
+      grid-template-columns: 1fr;
+    }
+    a {
+      flex-direction: row;
+      gap: 1rem;
+      align-items: center;
+    }
+    a :global(img) {
+      width: 6rem;
+    }
+  }
+</style>

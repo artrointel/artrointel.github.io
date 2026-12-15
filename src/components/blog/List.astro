@@ -11,11 +11,11 @@ export interface Props {
 const { posts, locale } = Astro.props;
 ---
 
-<ul class="grid gap-5 sm:gap-6">
+<ul class="divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
   {
-    posts.map((post) => (
+    posts.map((post, index) => (
       <li class="min-w-0">
-        <Item post={post} locale={locale} />
+        <Item post={post} eager={index < 2} locale={locale} />
       </li>
     ))
   }

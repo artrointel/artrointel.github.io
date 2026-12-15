@@ -80,6 +80,7 @@ const postCollection = defineCollection({
     tags: z.array(z.string()).optional(),
     author: z.string().optional(),
     language: z.enum(['ko', 'en']).optional(),
+    translatedFrom: z.enum(['ko', 'en']).optional(),
     translations: z
       .object({
         ko: z.string().optional(),

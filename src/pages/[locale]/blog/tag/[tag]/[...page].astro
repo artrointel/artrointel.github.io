@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import LocalizedBlogList from '~/components/blog/LocalizedBlogList.astro';
+import { getStaticPathsBlogTag } from '~/utils/blog';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const pages = await Promise.all(
+    (['ko', 'en'] as const).map(async (locale) => {
+      const paths = await getStaticPathsBlogTag({ paginate, locale });
+      return paths.map((path) => ({ ...path, props: { ...path.props, locale } }));
+    })
+  );
+  return pages.flat();
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+---
+
+<LocalizedBlogList {...Astro.props} />

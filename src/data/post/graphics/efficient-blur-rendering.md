@@ -1,124 +1,118 @@
 ---
 publishDate: 2020-02-28T20:32:20+03:00
-title: "Efficient blur rendering"
-excerpt: "Introduction of key points on real-time blur rendering algorithm"
-author: "Woohyun Kim"
-category: "Graphics"
+title: 'Efficient blur rendering'
+excerpt: 'How downscaling and the number of texture samples affect a two-pass Gaussian blur.'
+author: 'Woohyun Kim'
+category: 'Graphics'
 tags:
-  - "Gaussian"
-  - "Blur"
-  - "Real-time"
-  - "Rendering"
+  - 'Gaussian'
+  - 'Blur'
+  - 'Real-time'
+  - 'Rendering'
 language: en
 translations:
-  ko: "efficient-blur-rendering-ko"
-  en: "efficient-blur-rendering"
+  ko: 'efficient-blur-rendering-ko'
+  en: 'efficient-blur-rendering'
 ---
 
-## Efficient Blur for real-time rendering
+Blur is common in games and movies, and it turns up in mobile interfaces too. It’s particularly easy to spot in Apple products.
 
-Blur rendering is used in various forms in industries where user experience is important.\
-The blur rendering can be found in many Games, Movies and also Mobile platforms. Especially, you can easily find the blur rendering in most of Apple's products.\
-But, the blur rendering using GPU costs high as a post processing. Hence, implementation of the blur with efficient way is necessary if it is real-time rendering base.
+Even on the GPU, blur can be an expensive post-processing effect. How can we bring that cost down enough to render it in real time?
 
-Here is well-known for the blur rendering pass,
+## The blur passes
 
-1. Texture input for blur rendering
-2. Do Blur Rendering On Downscaled FBO1(or RTT anyway) Vertically/Horizontally
-3. Do Blur Rendering On Downscaled FBO2(or RTT anyway) Horizontally/Vertically, putting color texture from FBO1
-4. Upscaling the FBO2 (use the result of color texture from FBO2)
+Let’s start with a familiar way of rendering a blur.
 
-<img src="/assets/img/blur-renderpass.png" />
+1. Take the texture to be blurred as input.
+2. Apply a vertical blur and render into a smaller framebuffer, FBO1.
+3. Read the color texture from FBO1, apply a horizontal blur, and render into FBO2 at the same reduced resolution.
+4. Upscale the color texture from FBO2 to the original size.
 
-Blur Shader is quite simple.
+The horizontal pass can come first, too. I use framebuffer objects here, but any render-to-texture setup will do.
+
+<img src="/assets/img/blur-renderpass.png" alt="From left to right, the input texture, FBO1 after the first pass, and FBO2 after the second" width="558" height="197" />
+
+The fragment shader is simple. It samples the center texel once, then takes pairs of samples at equal distances on either side along `uTexelOffset`.
+
 ```glsl
-   // in fragment shader,
-   void main(void) {
-	// ...
-	vec4 blurColor = texture(sInputTexture, vUv) * uWeights[0];
-		for(int i = 0; i < uBlurRadius; i++) { // note that this uBlurRadius should be determined by CPU with downscaling ratio.
-			blurColor += texture(sInputTexture, vUv + uTexelOffset*float(i)) * uWeights[i];
-			blurColor += texture(sInputTexture, vUv - uTexelOffset*float(i)) * uWeights[i];
-		}
-	// ...
-   }
-
+// Fragment shader
+void main(void) {
+    // ...
+    vec4 blurColor = texture(sInputTexture, vUv) * uWeights[0];
+    // The CPU sets uBlurRadius according to the downscaling ratio.
+    for (int i = 1; i < uBlurRadius; ++i) {
+        vec2 offset = uTexelOffset * float(i);
+        blurColor += texture(sInputTexture, vUv + offset) * uWeights[i];
+        blurColor += texture(sInputTexture, vUv - offset) * uWeights[i];
+    }
+    // ...
+}
 ```
 
-Basically there're 2 key points for performance, though we can see dependencies from this blur rendering passes.
+The second pass has to wait for the result of the first. So why do it this way?
 
-- Down-up scaling by GPU with low cost
-- Doing Separated vertical/horizontal blur render passes based on mathematical optimization
+- Scaling a texture down and back up is relatively cheap on the GPU.
+- A Gaussian kernel can be separated into horizontal and vertical kernels.
 
-To process blur efficiently based on this fact, you'll have to handle blur 'radius' properly by downscaling ratio and for loop iteration in fragment shader.\
-Down-up scaling will not only make it blurred itself, but also it makes the size of FBO smaller.
+Downscaling and upscaling alone produce some blur. A smaller framebuffer also means fewer fragments to shade.
 
-More downscaling does more blur effect,\
-More smaller size of the color buffer lowers the cost in fragment stage.
+## Blur radius and downscaling
 
----
+As the blur radius grows, the shader has to sample more neighboring texels. But does the loop really have to grow with the input radius?
 
-## Essential Features
+Downscaling already gives us some of the blur. Before adding more iterations, it’s worth seeing how far we can reduce the resolution. We can try a few ratios for different radii or work out the relationship between the downscaling ratio and the kernel function.
 
-### Reduced texture fetch operation with downscaled buffer
+On an FHD screen, 4 to 32 texture samples in the fragment shader worked well for a range of radii with a Gaussian kernel. A larger input radius doesn’t always mean more samples. The count depends on the size of the kernel after downscaling.
 
-Iteration of the for loop in blur shader should be increased by blur radius in mathematical point of view.\
-It means that the GPU Cost will be increased by the bigger input radius.\
-But GPU shouldn't have to process very big radius iterations. This big radius can be handled by downscaling too.
+I reduced the radius by the same factor as the texture and used the reduced radius to calculate $\sigma$ for the Gaussian kernel. In the example below, setting `maxIteration` to 32 limits the number of weights we store to 32.
 
-Hence, most important thing is that doing down scaling as much as possible instead of adding more iterations.\
-This tunning could be done with heuristical way by updating the radius, or done by mathematical relationship between down-scaling ratio and your kernel function.
+The number of weights in `mWeights` gives us `uBlurRadius` for the shader above. With $n$ weights, the shader takes one sample at the center and $n-1$ on either side, for a total of $2n-1$ texture fetches per fragment in each pass.
 
-This worked fine with various range of radius using Gaussian kernel, doing from only 4 to 32 texture sampling in fragment shader based on FHD screen.\
-Note that higher radius does not have higher sampling count always; it is simply determined by kernel calculation.\
-I used the 'radius' factor in gaussian kernel's sigma calculation and for downsampling ratio as same ratio.
+```java
+// CPU pseudocode. Both radius and maxIteration are positive.
+void determineKernel(float radius, int maxIteration) {
+    mDownscaleRatio = 1;
+    while (radius > maxIteration) {
+        mDownscaleRatio *= 2;
+        radius *= 0.5f;
+    }
+    mGaussianRadius = radius;
+    setGaussianKernel();
+}
 
-```cpp
-  void determineKernel(float radius, int maxIteration = 32) {
-    // make proper downscaling ratio & radius like this;
-	while(radius < maxIteration) {
-		mDownscaleRatio *= 2.0;
-		radius *= 0.5;
-	}
-	mGaussianRadius = radius;
-	setGaussianKernels();
-  }
+void setGaussianKernel() {
+    final double s = mGaussianRadius / Math.sqrt(2.0 * Math.log(255.0));
+    final double c1 = 1.0 / (Math.sqrt(2.0 * Math.PI) * s);
+    final double c2 = -1.0 / (2.0 * s * s);
 
-  void setGaussianKernel() {
-	final float s = mGaussianRadius / Math.sqrt(2.0f * Math.log(255.0f));
-	final float c1 = 1.0f / (Math.sqrt(2.0f * PI) * s);
-	final float c2 = -1.0f / (2.0f * s * s);
-
-	float sum = 0.0f;
-	for(int i = 0; i < mGaussianRadius; i++) {
-		mWeights[i] = c1 * Math.pow(e, i*i*c2);
-		sum += (i == 0 ? mWeights[i] : 2.0f * mWeights[i]);
-	}
-
-	for(int i = 0; i < mGaussianRadius; i++)
-		mWeights[i] /= sum; // normalization
-  }
+    int count = (int) Math.ceil(mGaussianRadius);
+    double sum = 0.0;
+    for (int i = 0; i < count; ++i) {
+        mWeights[i] = (float) (c1 * Math.exp(i * i * c2));
+        sum += (i == 0 ? mWeights[i] : 2.0 * mWeights[i]);
+    }
+    for (int i = 0; i < count; ++i) {
+        mWeights[i] /= sum;
+    }
+}
 ```
 
-#### Input texture Mipmapping
+## Mipmapping the input texture
 
-Trillinear filtering on the input texture should be done to remove visual artifacts on the first blur render pass. Because it renders to the downscaled the buffer.\
-In other words, Input texture should have LINEAR_MIPMAP_LINEAR as MIN_FILTER.\
-Note that this mipmap generation can only be done correctly after GPU job is already finished for the input texture.\
-Visual artifacts like aliasing could be shown unless doing the trillinear filtering.
+The first pass renders the input texture into a smaller buffer. To reduce aliasing during this pass, use trilinear filtering on the input texture.
 
-#### Optional: Jumping texels by Weighted arithmetic mean
+Generate the mipmaps once the GPU has finished rendering the input texture, and set its `MIN_FILTER` to `LINEAR_MIPMAP_LINEAR`.
 
-Blur fragment shader normally fetches every texels from the input texture.\
-The 'radius' in blur rendering can be defined in units of pixels, to get more intuitive interface for the blur rendering.\
-And, it guarantees the quality of the blur effect by fetching every texels.\
-But, you could jump out some texels by Weighted arithmetic mean for better performance.\
-It could make aliasing, but you can reduce the iteration by half.
+## Sampling with a weighted arithmetic mean
 
-#### Handling Visual Artifacts on edge screen
+Specifying the radius in pixels makes it easy to tell how far the blur will reach. The shader above samples each texel in that range.
 
-Visual artifacts can be shown on edge fragments due to lack of texels. Using MIRRORED_REPEAT can be a solution for general cases.
+If we know the weights of two adjacent texels, we can take a single sample between them. The ratio of their weights tells us where to sample. Linear filtering gives us their weighted mean, which we multiply by the sum of the two weights. This can cut the number of iterations nearly in half. When skipping texels, check for aliasing.
 
-## Conclusion: Trade-off: Performance and Quality
+## Screen edges
+
+Near the edge of the screen, part of the kernel falls outside the texture. Setting the wrap mode to `MIRRORED_REPEAT` often takes care of the resulting artifacts.
+
+## The trade-off between performance and quality
 
 Without understanding this trade-off between performance and quality, you're not going to get a satisfactory solution.

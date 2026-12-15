@@ -1,117 +1,95 @@
 ---
 publishDate: 2020-03-03T13:32:20+03:00
-title: "Android View blur with windows"
-excerpt: "배경 window를 이용한 View의 blur 구현"
-author: "Woohyun Kim"
-category: "Android"
+title: 'Android View blur with windows'
+excerpt: 'Android P에서 다른 Window의 화면을 흐리게 처리해 View의 배경으로 쓰려면 어떻게 해야 할까?'
+author: 'Woohyun Kim'
+category: 'Android'
 tags:
-  - "Android"
-  - "View"
-  - "Gaussian"
-  - "Blur"
-  - "Window"
-  - "Runtime"
+  - 'Android'
+  - 'View'
+  - 'Gaussian'
+  - 'Blur'
+  - 'Window'
+  - 'Runtime'
 language: ko
+translatedFrom: en
 translations:
-  ko: "android-blur-view-within-multi-windows-ko"
-  en: "android-blur-view-within-multi-windows"
+  ko: 'android-blur-view-within-multi-windows-ko'
+  en: 'android-blur-view-within-multi-windows'
 ---
 
-## 배경 window를 이용한 Blurred View
+Windows나 iOS, Ubuntu에서는 아래와 같은 blur 효과를 흔히 볼 수 있다. Android P에서는 이런 효과를 보기 어려웠다.
 
-Android OS를 제외한 여러 platform에서 blur rendering을 볼 수 있다. MS Windows, Apple의 IOS, Ubuntu가 그 예이다.
+|                                       Windows                                       |                                   iOS                                    |                                      Ubuntu                                       |
+| :---------------------------------------------------------------------------------: | :----------------------------------------------------------------------: | :-------------------------------------------------------------------------------: |
+| [![Windows 10의 blur 효과](/assets/img/blur-win10.png)](/assets/img/blur-win10.png) | [![iOS의 blur 효과](/assets/img/blur-ios.png)](/assets/img/blur-ios.png) | [![Ubuntu의 blur 효과](/assets/img/blur-ubuntu.png)](/assets/img/blur-ubuntu.png) |
 
-| Windows | IOS | Ubuntu |
-|:-------:|:---:|:------:|
-| [![](/assets/img/blur-win10.png)](/assets/img/blur-win10.png) | [![](/assets/img/blur-ios.png)](/assets/img/blur-ios.png) | [![](/assets/img/blur-ubuntu.png)](/assets/img/blur-ubuntu.png) |
+Blur를 적용하면 보기에는 좋지만, 화면의 내용을 알아보기 어려워질 때도 있다. 그래서 blur radius나 blend 방식, 배경을 어둡게 하는 데 쓰는 dim color와 dim level을 적절히 조절해야 한다.
 
-Blur rendering은 Graphics에서 아주 흔히 사용되며, platform의 look and feel을 좋게 한다. (*때로는 이 blur rendering 때문에 내용이 잘 보이지 않을 수도 있다.*)\
-이러한 blur rendering에는 사용자 경험을 위해 시각 효과를 조절할 수 있는 blur radius, blend, dim color와 level 등의 parameter가 있다.
+화면을 그리는 방식은 조금씩 달라도 이들 OS는 모두 Window와 View를 사용한다.
 
-대부분의 platform은 어떤 식으로든 customized rendering을 지원하는 것 같다.\
-이들 platform에는 공통적으로 'window'와 'view'로 구성된 display system이 있다.
+## Window와 View
 
-#### 1. 서로 독립적인 여러 window를 표시하는 'Window' system
+### 서로 독립적인 Window
 
-- 화면을 표시하기 위한 window stack이 있고, 'Composer'라는 system process가 이들을 순서대로 합성한다.
-- 일반적으로 각 window는 별도의 process에서 처리된다. 즉, 각각 독립적인 보안 영역을 가진다는 의미이다.
+화면에는 여러 Window가 겹쳐 있다. 이들을 순서대로 합성하는 일은 시스템의 compositor가 맡는다.
 
-예를 들어 은행 application의 window를 외부의 임의의 process에서 화면 캡처할 수 있어서는 안 된다.
+각 Window를 그리는 process가 서로 다를 수 있고, 한 process가 다른 process의 화면을 마음대로 읽을 수도 없다. 예를 들어 은행 앱의 화면을 아무 process에서나 캡처할 수 있어서는 안 될 것이다.
 
-#### 2. 하나의 window 안에서 계층 구조를 이루는 'View' system
+### 한 Window 안의 View
 
-각 process에서 rendering하는 window는 view hierarchy를 가질 수 있다. 이 view object들은 해당 process 내의 render thread가 rendering한다.\
-Render thread가 hierarchy tree에 있는 모든 view를 하나의 buffer에 그리면 이것이 하나의 window가 된다.
+하나의 Window 안에는 여러 View가 계층 구조를 이룬다. 해당 process의 render thread가 이 View들을 하나의 buffer에 그리면, 그 결과가 Window의 내용이 된다.
 
-이런 구조에서는 당연히 각 window가 서로의 'view' tree를 알 필요가 없다.
+따라서 각 Window는 다른 Window의 View hierarchy를 알 필요가 없다.
 
----
+## iOS에서 버튼 뒤의 배경은 어떻게 그릴까?
 
-## IOS에서 배경 window를 이용한 View blur rendering
+아래 두 화면에서 버튼의 배경을 살펴보자.
 
-IOS의 예를 살펴보자.
+|                                           iOS 배경화면 설정                                            |                                                        Safari                                                        |
+| :----------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------: |
+| [![사진 위에 표시된 배경화면 설정 메뉴](/assets/img/blur-ios-view.png)](/assets/img/blur-ios-view.png) | [![웹 페이지 위에 표시된 Request Desktop Site 버튼](/assets/img/blur-ios-view2.png)](/assets/img/blur-ios-view2.png) |
 
-| IOS Sample 1 | IOS Sample 2 |
-|:-------:|:---:|
-| [![](/assets/img/blur-ios-view.png)](/assets/img/blur-ios-view.png) | [![](/assets/img/blur-ios-view2.png)](/assets/img/blur-ios-view2.png) |
+버튼이 있는 Window와 그 뒤에 보이는 Window를 서로 다른 process가 그린다고 가정하자. 앞의 설명대로라면 버튼을 그리는 쪽은 뒤에 있는 Window의 내용을 알 수 없다. 그런데 버튼 바로 뒤에 해당하는 부분만 흐리게 보인다.
 
-버튼 뒤에 배경 window들이 있다고 가정해 보자.\
-Blur가 적용된 버튼을 표시하는 최상위 window는 배경 window들과 독립된 process에서 rendering할 것이다.\
-그런데도 view의 배경에는 부분적으로 blur가 적용된 texture가 보인다.
+어떻게 하면 이런 효과를 낼 수 있을까?
 
-그렇다면 어떻게 하는 것일까?
+## Android의 rendering 구조
 
----
+Android에서도 한 Window 안의 View들을 그리는 일은 앱 쪽에서 처리한다. 이때 사용하는 것이 `RenderThread`다. 각 Window의 화면을 모아 합성하는 일은 `SurfaceFlinger`가 VSync에 맞춰 처리한다.
 
-## Android OS의 Rendering system
+<img src="/assets/img/android-graphics-pipeline.png" alt="각 process의 BufferQueue와 SurfaceFlinger, Hardware Composer를 거쳐 화면이 표시되는 과정" width="601" height="334" />
 
-Android OS에도 앞서 설명한 것과 비슷한 window와 view system이 있다.
-Window process가 호출하는 'RenderThread'가 hierarchy 안의 모든 view를 그린다.
-이 window들은 'vsync'라는 hardware 신호에 맞춰 window compositor인 'SurfaceFlinger' system process에서 한꺼번에 쌓이고 합성된다.
+각 process는 View들을 그린 결과를 Surface를 통해 SurfaceFlinger에 넘긴다. SurfaceFlinger는 Window가 쌓인 순서에 따라 화면을 합성하고, 최종 결과는 display driver로 전달된다.
 
-<img src="/assets/img/android-graphics-pipeline.png" />
+## 배경 Window를 View에 반영하기
 
-즉, 각 process는 모든 view를 rendering하고 그 결과를 하나의 window(Surface)로 SurfaceFlinger에 전달한다.
-SurfaceFlinger는 window stack을 합성해 화면을 구성한다.
-이렇게 만들어진 최종 화면의 buffer는 display driver에 전달된다.
+특정 Window 안에서는 뒤에 있는 Window의 화면을 직접 얻을 수 없다. 반면 compositor는 Window를 z-order에 따라 합성하므로, 이 과정에서 뒤쪽 Window들에 blur를 적용할 수 있다.
 
----
+그러려면 compositor에서 blur 연산을 처리할 수 있어야 한다. Android의 composition engine은 완전히 추상화되어 있지는 않지만 여기에 blur 기능을 추가할 수 있다.
 
-### View에 배경 window 투영하기
+### Blur 처리한 buffer 공유하기
 
-Window/view system의 제약으로 인해 특정 window 안에서는 배경의 rendering 결과를 얻을 수 없다.
-이를 가능하게 하려면 compositor에서 window를 z-order에 따라 쌓고 합성하는 동안 blur rendering을 해야 한다.
-즉, compositor가 blur rendering을 위해 'Abstract Composition engine'과 같은 것을 지원해야 한다는 뜻이다.
+View의 배경에 blur가 필요할 때 앱이 compositor에 “내 Window 뒤에 있는 화면을 흐리게 그려 달라”고 요청한다고 하자.
 
-다행히 Android OS에는 완전한 abstract composition engine은 아니지만 composition engine이 있다.
-따라서 blur를 지원하는 compositor를 만들 수 있다.
+Compositor는 화면을 합성하는 시점에 뒤쪽 Window들에 blur를 적용한다. 이제 그 결과를 요청한 process에 넘겨야 한다.
 
-### Application process에서 compositor에 blur 처리한 texture buffer의 공유 요청
+이때 buffer를 복사하지 않고 공유하면, 앱은 file descriptor를 통해 해당 buffer에 접근할 수 있다. `RenderThread`에서는 이를 View의 배경 texture로 사용하면 된다.
 
-View의 배경에 blur를 적용하고 싶은 window process는 compositor에 “내 뒤에 있는 window들에 blur rendering을 해 달라”고 요청할 수 있다.
-그러면 compositor는 이 요청을 받아 합성 시점에 뒤에 있는 window들을 engine으로 rendering한다.
-이렇게 rendering한 buffer는 platform 차원에서 요청한 process에 zero-copy로 공유해야 한다.
-Window process는 system 차원에서 blur 처리된 raw data의 file descriptor를 얻을 수 있게 된다.
-마지막으로 RenderThread는 system에서 공유한 blur buffer를 배경 texture로 사용할 수 있다.
+## 한 frame만큼의 지연
 
-#### 제약 사항 — 1 frame latency
+여기서 한 가지 생각해 보자. 앱이 요청한 결과를 **언제부터 사용할 수 있을까?**
 
-위와 같은 방식에서 frame 순서와 관련해 염두에 두어야 할 중요한 문제가 있다.
+<img src="/assets/img/android-graphics-pipeline-n-1.png" alt="앱이 56번째 frame에서 요청한 blur 결과를 57번째 frame에서 받아 사용하는 순서" width="625" height="290" />
 
-<img src="/assets/img/android-graphics-pipeline-n-1.png" />
+앱이 $N-1$번째 frame을 그리면서 blur를 요청하면 SurfaceFlinger가 그 frame을 합성할 때 blur를 처리한다. 앱이 결과를 받아서 그릴 수 있는 시점은 다음 draw call, 즉 $N$번째 frame이다. 위 그림에서는 56번째 frame에 요청한 결과를 57번째 frame에서 사용한다.
 
-N-1번째 frame을 rendering할 때 view에 blur 처리한 배경을 사용하겠다고 요청하면, compositor(SurfaceFlinger)도 N-1번째 frame에서 blur compositor engine으로 모든 window를 합성한다.
-따라서 process가 다음 draw call에서 blur 처리된 'N-1 buffer'를 사용할 때는 실제로 N번째 frame을 rendering하고 있는 것이다.
+나는 이 정도의 지연은 괜찮다고 생각한다. 연속된 두 frame에서 이미 흐려진 배경의 차이를 구분하기도 어렵고, 한 frame의 지연 자체도 대부분의 사용자가 알아차리기 어렵기 때문이다.
 
-나는 이 1 frame latency는 괜찮다고 생각한다. 대부분의 사용자가 알아차리기 매우 어렵기 때문이다.
-연속된 두 frame에서 blur 처리한 texture의 차이를 알아보기 어려울 뿐만 아니라 1 frame의 지연 자체도 알아차리기 어렵다.
-
-게다가 이 1 frame latency는 다른 platform에서도 볼 수 있다!
-Windows 10에서도 이를 재현할 수 있다. Notification Center를 열고 닫으면서 'Print Screen' 키를 눌러 화면을 캡처해 보자.
+다른 OS에서도 같은 현상을 볼 수 있다. Windows 10에서 알림 센터를 열고 닫는 중에 `Print Screen` 키로 화면을 캡처해 보자.
 
 ---
 
-내가 Android P OS에서 이 blur를 구현했을 때도 다른 platform과 같은 결과를 얻었다.
-그리고 blur rendering 연산으로 인해 전력 소모가 증가했다.
+Android P에서 이 방식을 구현했을 때도 다른 OS와 비슷한 결과를 얻었다. 다만 blur 연산이 추가되면서 전력 소모가 늘었다.
 
-따라서 전력 소모와 미적 효과 사이의 trade-off를 고려해야 한다.
+결국 전력 소모와 시각 효과 사이의 trade-off를 고려해야 한다.

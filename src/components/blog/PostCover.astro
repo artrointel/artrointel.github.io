@@ -1,0 +1,29 @@
+---
+import type { Post } from '~/types';
+import Image from '~/components/common/Image.astro';
+
+interface Props {
+  post: Post;
+  eager?: boolean;
+}
+
+const { post, eager } = Astro.props;
+const illustrations: Record<string, string> = {
+  'wff-xsd-design-rationale': 'watch',
+  'android-blur-view-within-multi-windows': 'windows',
+  'efficient-blur-rendering': 'blur',
+  'rotating-objects': 'rotation',
+  'mali-gpu': 'tiles',
+  'neural-network': 'network',
+};
+const cover = illustrations[post.translations?.en ?? post.slug];
+const loading = eager ? 'eager' : 'lazy';
+---
+
+{
+  post.image ? (
+    <Image src={post.image} widths={[360, 720]} width={360} height={216} sizes="240px" alt="" loading={loading} />
+  ) : cover ? (
+    <img src={'/assets/blog/' + cover + '.svg'} alt="" width="360" height="216" loading={loading} decoding="async" />
+  ) : null
+}

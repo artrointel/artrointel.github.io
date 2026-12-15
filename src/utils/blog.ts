@@ -44,7 +44,7 @@ const generatePermalink = async ({
 
 const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> => {
   const { id, data } = post;
-  const { Content } = await render(post);
+  const { Content, headings } = await render(post);
 
   const {
     publishDate: rawPublishDate = new Date(),
@@ -94,6 +94,7 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
     tags: tags,
     author: author,
     language: language,
+    translatedFrom: data.translatedFrom,
     translations: translations,
     series: series ?? archivedPostSeries[slug],
 
@@ -101,7 +102,8 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
 
     metadata,
 
-    Content: Content,
+    Content,
+    headings,
     // or 'content' in case you consume from API
   };
 };
@@ -237,54 +239,38 @@ export const getStaticPathsBlogPost = async () => {
   }));
 };
 
-/** */
-export const getStaticPathsBlogCategory = async ({ paginate }: { paginate: PaginateFunction }) => {
+type ListingOptions = { paginate: PaginateFunction; locale?: 'ko' | 'en' };
+
+export const getStaticPathsBlogCategory = async ({ paginate, locale }: ListingOptions) => {
   if (!isBlogEnabled || !isBlogCategoryRouteEnabled) return [];
-
-  const posts = await fetchListedPosts('en');
-  const categories = {};
-  posts.map((post) => {
-    if (post.category?.slug) {
-      categories[post.category?.slug] = post.category;
-    }
-  });
-
-  return Array.from(Object.keys(categories)).flatMap((categorySlug) =>
+  const posts = await fetchListedPosts(locale ?? 'en');
+  const categories = new Map(posts.flatMap(({ category }) => (category ? [[category.slug, category] as const] : [])));
+  return Array.from(categories, ([slug, category]) =>
     paginate(
-      posts.filter((post) => post.category?.slug && categorySlug === post.category?.slug),
+      posts.filter((post) => post.category?.slug === slug),
       {
-        params: { category: categorySlug, blog: CATEGORY_BASE || undefined },
+        params: locale ? { locale, category: slug } : { blog: CATEGORY_BASE || undefined, category: slug },
         pageSize: blogPostsPerPage,
-        props: { category: categories[categorySlug] },
+        props: { category },
       }
     )
-  );
+  ).flat();
 };
 
-/** */
-export const getStaticPathsBlogTag = async ({ paginate }: { paginate: PaginateFunction }) => {
+export const getStaticPathsBlogTag = async ({ paginate, locale }: ListingOptions) => {
   if (!isBlogEnabled || !isBlogTagRouteEnabled) return [];
-
-  const posts = await fetchListedPosts('en');
-  const tags = {};
-  posts.map((post) => {
-    if (Array.isArray(post.tags)) {
-      post.tags.map((tag) => {
-        tags[tag?.slug] = tag;
-      });
-    }
-  });
-
-  return Array.from(Object.keys(tags)).flatMap((tagSlug) =>
+  const posts = await fetchListedPosts(locale ?? 'en');
+  const tags = new Map(posts.flatMap((post) => (post.tags ?? []).map((tag) => [tag.slug, tag] as const)));
+  return Array.from(tags, ([slug, tag]) =>
     paginate(
-      posts.filter((post) => Array.isArray(post.tags) && post.tags.find((elem) => elem.slug === tagSlug)),
+      posts.filter((post) => post.tags?.some((entry) => entry.slug === slug)),
       {
-        params: { tag: tagSlug, blog: TAG_BASE || undefined },
+        params: locale ? { locale, tag: slug } : { blog: TAG_BASE || undefined, tag: slug },
         pageSize: blogPostsPerPage,
-        props: { tag: tags[tagSlug] },
+        props: { tag },
       }
     )
-  );
+  ).flat();
 };
 
 /** */
@@ -316,7 +302,7 @@ export async function getRelatedPosts(
       });
     }
 
-    acc.push({ post: iteratedPost, score });
+    if (score > 0) acc.push({ post: iteratedPost, score });
     return acc;
   }, []);
 
